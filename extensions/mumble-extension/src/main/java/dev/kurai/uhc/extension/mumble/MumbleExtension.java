@@ -54,8 +54,7 @@ public final class MumbleExtension {
     player.sendMessage(center("Utilisez le lien ci-dessous pour vous"));
     player.sendMessage(center("&aconnecter&r automatiquement au&b Mumble&r."));
     player.sendMessage("");
-    final Audience audience = this.ultraHardcore.bukkitAudiences().player(player);
-    audience.sendMessage(
+    player.sendMessage(
         center(
             text("Cliquez-ici")
                 .decorate(TextDecoration.UNDERLINED)

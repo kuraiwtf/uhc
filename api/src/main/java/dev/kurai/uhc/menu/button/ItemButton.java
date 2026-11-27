@@ -16,6 +16,6 @@ public final class ItemButton extends Button {
     @Contract(pure = true)
     @Override
     public ItemStack getIcon() {
-        return new ItemBuilder(this.item).lunarTag("unclickable", true).asItemStack();
+        return new ItemBuilder(this.item)/*.lunarTag("unclickable", true)*/.asItemStack();
     }
 }

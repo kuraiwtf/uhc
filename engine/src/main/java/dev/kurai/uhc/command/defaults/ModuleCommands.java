@@ -5,8 +5,6 @@ import dev.kurai.uhc.command.annotation.Command;
 import dev.kurai.uhc.command.annotation.CommandMeta;
 import dev.kurai.uhc.module.component.ModuleDocumentationComponent;
 import dev.kurai.uhc.module.component.ModuleResourcePackComponent;
-import net.minecraft.server.v1_8_R3.PacketPlayOutResourcePackSend;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 public final class ModuleCommands {
@@ -43,12 +41,7 @@ public final class ModuleCommands {
             return;
         }
 
-        for (final var pack : component.packs()) {
-            ((CraftPlayer) player)
-                    .getHandle()
-                    .playerConnection
-                    .sendPacket(new PacketPlayOutResourcePackSend(pack.url(), pack.hash()));
-        }
+        player.sendResourcePacks(component.request());
 
         profile.sendPrefixedMessage("Vous avez bien reçu les&a packs de ressources&f du jeu de la partie.");
     }

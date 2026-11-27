@@ -15,7 +15,7 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -54,7 +54,7 @@ public final class TopLuckMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer backgroundLayer, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.YELLOW.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.YELLOW_STAINED_GLASS_PANE)));
         this.apply(new PaginationTemplate());
 
         front.center(new PaginationSlot(this));
@@ -121,7 +121,7 @@ public final class TopLuckMenu extends PaginatedMenu {
             this.menu.update();
 
             final Player player = click.getMenu().getPlayer();
-            player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+            player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 1, 1);
         }
     }
 
@@ -147,9 +147,8 @@ public final class TopLuckMenu extends PaginatedMenu {
             final var diamondPercentage = averageOres == 0 ? 0 : (profileData.getDiamondMined() * 100) / averageOres;
             final var stonePercentage = averageOres == 0 ? 0 : (profileData.getStoneMined() * 100) / averageOres;
 
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
-                    .skullOwner(this.profile.getName())
+            return new ItemBuilder(Material.PLAYER_HEAD)
+                    .skullOwner(Bukkit.getOfflinePlayer(this.profile.getId()))
                     .name("&6&l" + this.profile.getName())
                     .lore(
                             "",

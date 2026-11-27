@@ -20,10 +20,8 @@ import dev.kurai.uhc.util.CC;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.audience.Audience;
-import net.minecraft.server.v1_8_R3.Packet;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -91,7 +89,8 @@ final class ProfileImpl implements Profile {
 
     @Override
     public Audience audience() {
-        return this.ultraHardcore.bukkitAudiences().player(this.getId());
+        final Player player = Bukkit.getPlayer(this.getId());
+        return player == null ? Audience.empty() : player;
     }
 
     @Override
@@ -213,13 +212,13 @@ final class ProfileImpl implements Profile {
         final boolean finalVisible = visible;
 
         this.executeAction(player -> {
-            if (player instanceof final CraftPlayer craftPlayer && !finalAbsorptionBypass) {
-                final float absorption = craftPlayer.getHandle().getAbsorptionHearts();
+            if (!finalAbsorptionBypass) {
+                final double absorption = player.getAbsorptionAmount();
                 if (absorption > 0) {
                     if (absorption >= finalDamage) {
-                        craftPlayer.getHandle().setAbsorptionHearts((float) (absorption - finalDamage));
+                        player.setAbsorptionAmount(absorption - finalDamage);
                     } else {
-                        craftPlayer.getHandle().setAbsorptionHearts(0f);
+                        player.setAbsorptionAmount(0);
                         player.setHealth(Math.max(0, player.getHealth() - (finalDamage - absorption)));
                     }
                 } else {
@@ -234,7 +233,7 @@ final class ProfileImpl implements Profile {
                                 player.getEntityId(), WrapperPlayServerEntityAnimation.EntityAnimationType.HURT))
                         .send(player.getWorld().getPlayers());
 
-                player.getWorld().playSound(player.getLocation(), Sound.HURT_FLESH, 1f, 1f);
+                player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_HURT, 1f, 1f);
             }
         });
     }
@@ -435,16 +434,8 @@ final class ProfileImpl implements Profile {
         this.executeAction(player -> this.sendPacketInternal(player, wrapper));
     }
 
-    @Override
-    public void sendPacket(final Packet<?> packet) {
-        this.executeAction(player -> this.sendPacketInternal(player, packet));
-    }
-
     private void sendPacketInternal(final Player player, final PacketWrapper<?> wrapper) {
         PacketEvents.getAPI().getPlayerManager().sendPacket(player, wrapper);
     }
 
-    private void sendPacketInternal(final Player player, final Packet<?> packet) {
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
-    }
 }

@@ -15,7 +15,7 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -52,7 +52,7 @@ public final class EnchantmentLimitPlayersMenu extends PaginatedMenu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.PURPLE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.PURPLE_STAINED_GLASS_PANE)));
         this.apply(new PaginationTemplate());
 
         foreground.center(new PaginationSlot(this));
@@ -68,11 +68,10 @@ public final class EnchantmentLimitPlayersMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("&6&l" + this.profile.getName())
                     .lore("", "&e&l»&r Cliquez-ici pour modifier ses limites", "  d'enchantement.", "")
-                    .skullOwner(this.profile.getName())
+                    .skullOwner(Bukkit.getOfflinePlayer(this.profile.getId()))
                     .asItemStack();
         }
 

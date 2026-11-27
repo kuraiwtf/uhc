@@ -26,7 +26,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -46,7 +45,7 @@ public final class ConfigurationMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.ORANGE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.ORANGE_STAINED_GLASS_PANE)));
 
         front.set(13, new SlotsButton(this.ultraHardcore.gameService().slotService()));
 
@@ -100,8 +99,7 @@ public final class ConfigurationMenu extends Menu {
             }
 
             lines.add("");
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("&a&lSlots")
                     .lore(lines)
                     .asItemStack();
@@ -132,7 +130,7 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BOOK_AND_QUILL)
+            return new ItemBuilder(Material.WRITABLE_BOOK)
                     .name("&a&lScénarios")
                     .lore("", "&7" + BAR + "&r Permet de configurer", "  les&a scénarios&r de la", "  &dpartie&r.", "")
                     .glowing(true)
@@ -155,8 +153,7 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BANNER)
-                    .data(DyeColor.RED.getDyeData())
+            return new ItemBuilder(Material.RED_BANNER)
                     .name("&a&lÉquipes")
                     .lore("", "&7" + BAR + "&f Permet d'accéder", "&f  aux&c paramètres", "&f  des équipes.", "")
                     .asItemStack();
@@ -174,8 +171,7 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(DyeColor.RED.getDyeData())
+            return new ItemBuilder(Material.RED_DYE)
                     .name("&c&lÉquipes indisponibles")
                     .lore(
                             "",
@@ -183,8 +179,6 @@ public final class ConfigurationMenu extends Menu {
                             "&f  configurer les &céquipes",
                             "&f  dans ce &cjeu.",
                             "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }
@@ -199,7 +193,7 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.REDSTONE_COMPARATOR)
+            return new ItemBuilder(Material.COMPARATOR)
                     .name("&c&lParamètres")
                     .lore("", "&7" + BAR + "&f Permet d'accéder aux&c paramètres", "&f  de la partie.", "")
                     .glowing(true)
@@ -249,12 +243,9 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(DyeColor.RED.getDyeData())
+            return new ItemBuilder(Material.RED_DYE)
                     .name("&c&lConfiguration indisponible")
                     .lore("", "&7" + BAR + "&f Vous ne pouvez&c pas", "&f  configurer ce jeu.", "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }
@@ -269,7 +260,7 @@ public final class ConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.GRASS)
+            return new ItemBuilder(Material.GRASS_BLOCK)
                     .name("&a&lPré-générer")
                     .lore("", "&7" + BAR + "&r Cliquez pour pré-générer", "&r  le monde de la partie.", "")
                     .asItemStack();
@@ -317,8 +308,7 @@ public final class ConfigurationMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final var starting = this.startService.isStarting();
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(starting ? DyeColor.RED.getDyeData() : DyeColor.LIME.getDyeData())
+            return new ItemBuilder(starting ? Material.RED_DYE : Material.LIME_DYE)
                     .name((starting ? "&c&lAnnuler" : "&a&lDémarrer") + " la partie")
                     .asItemStack();
         }

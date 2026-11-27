@@ -12,7 +12,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -41,7 +40,7 @@ public final class TeamConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.LIME.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.LIME_STAINED_GLASS_PANE)));
 
         front.set(11, new TeamDisplayButton(this.module));
         front.set(12, new TeamInventoryButton(this.module));
@@ -68,7 +67,7 @@ public final class TeamConfigurationMenu extends Menu {
             lore.add("");
             lore.add(CLICK);
 
-            return new ItemBuilder(Material.EYE_OF_ENDER)
+            return new ItemBuilder(Material.ENDER_EYE)
                     .name("&6&lAffichage des équipes")
                     .lore(lore.toArray(String[]::new))
                     .asItemStack();

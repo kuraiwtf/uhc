@@ -25,14 +25,10 @@ public final class BackTemplate implements Template {
         }
 
         foreground.set(background.getMenu().getTotalSlots() - 5, new Button() {
-
             @Override
             public ItemStack getIcon() {
-                return new ItemBuilder(Material.SKULL_ITEM)
-                        .data(3)
+                return new ItemBuilder(Material.PLAYER_HEAD)
                         .name("&cRevenir en arrière")
-                        .url(
-                                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmNhOTQyYTkyOWQzNjc5YTI2ZjAwOTIwMDVlOTg1YTU1ZTc4OGExYjU2NDkxMDEzMDc0OWQ5ZmM4OTZlOTAxMyJ9fX0")
                         .asItemStack();
             }
 

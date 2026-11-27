@@ -4,8 +4,6 @@ import com.google.common.collect.Lists;
 import dev.kurai.uhc.command.annotation.CommandMeta;
 import dev.kurai.uhc.command.help.HelpCommand;
 import dev.kurai.uhc.command.impl.SubCommandData;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -26,8 +24,6 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class UltraHardcoreParentCommand extends Command {
 
-    private final BukkitAudiences bukkitAudiences;
-
     private final CommandRegistrar commandRegistrar;
 
     private final CommandMeta commandMeta;
@@ -40,12 +36,10 @@ public final class UltraHardcoreParentCommand extends Command {
 
     public UltraHardcoreParentCommand(
             final CommandMeta meta,
-            final BukkitAudiences bukkitAudiences,
             final CommandRegistrar commandRegistrar,
             final List<SubCommandData> subCommands,
             final @Nullable SubCommandData defaultCommand) {
         super(meta.name(), meta.description(), "/" + meta.name() + " help", Arrays.asList(meta.aliases()));
-        this.bukkitAudiences = bukkitAudiences;
 
         this.commandRegistrar = commandRegistrar;
 
@@ -73,10 +67,9 @@ public final class UltraHardcoreParentCommand extends Command {
             return false;
         }
 
-        final var audience = this.bukkitAudiences.sender(sender);
         if (args.length < 1 && this.defaultCommand != null) {
             return this.executeSubCommand(
-                    sender, audience, permissionProvider, this.defaultCommand, Lists.newArrayList());
+                    sender, permissionProvider, this.defaultCommand, Lists.newArrayList());
         }
 
         if (args.length < 1 || args[0].equalsIgnoreCase("help")) {
@@ -86,7 +79,7 @@ public final class UltraHardcoreParentCommand extends Command {
                 try {
                     page = Integer.parseInt(args[1]);
                 } catch (final NumberFormatException e) {
-                    audience.sendMessage(text().append(prefix())
+                    sender.sendMessage(text().append(prefix())
                             .append(text("La page ", RED))
                             .append(text(args[1], DARK_RED))
                             .append(text(" n'existe pas.", RED))
@@ -97,7 +90,7 @@ public final class UltraHardcoreParentCommand extends Command {
                 page = 1;
             }
 
-            this.helpCommand.display(audience, page);
+            this.helpCommand.display(sender, page);
             return false;
         }
 
@@ -111,25 +104,24 @@ public final class UltraHardcoreParentCommand extends Command {
                 .orElse(null);
 
         if (subCommand == null) {
-            audience.sendMessage(text().append(text("La sous-commande ", RED))
+            sender.sendMessage(text().append(text("La sous-commande ", RED))
                     .append(text(subCommandName, RED))
                     .append(text(" n'existe pas.", RED))
                     .build());
             return false;
         }
 
-        return this.executeSubCommand(sender, audience, permissionProvider, subCommand, rawArguments);
+        return this.executeSubCommand(sender, permissionProvider, subCommand, rawArguments);
     }
 
     private boolean executeSubCommand(
             final CommandSender sender,
-            final Audience audience,
             final PermissionProvider permissionProvider,
             final SubCommandData subCommand,
             final List<String> rawArguments) {
         final var method = subCommand.method();
         if (!method.getParameterTypes()[0].isInstance(sender)) {
-            audience.sendMessage(text().append(prefix())
+            sender.sendMessage(text().append(prefix())
                     .append(text("Seul un joueur peut effectuer cette action.", RED))
                     .build());
             return true;
@@ -171,7 +163,7 @@ public final class UltraHardcoreParentCommand extends Command {
                 : this.commandMeta.name() + " " + subCommand.commandMeta().name();
         final var usage = this.commandRegistrar.getUsageProvider().getUsage(command, subCommand.arguments());
         if (rawArguments.size() < minArgs) {
-            audience.sendMessage(usage);
+            sender.sendMessage(usage);
             return false;
         }
 
@@ -186,7 +178,7 @@ public final class UltraHardcoreParentCommand extends Command {
                         : subCommand.arguments().get(i - 1).defaultValue();
                 final var resolved = registrar.resolveArgument(method.getParameterTypes()[i], sender, rawArg);
                 if (resolved == null) {
-                    audience.sendMessage(usage);
+                    sender.sendMessage(usage);
                     return false;
                 }
                 resolvedArguments.add(resolved);
@@ -202,7 +194,7 @@ public final class UltraHardcoreParentCommand extends Command {
                 if (i < arrayParamIndex) {
                     final var resolved = registrar.resolveArgument(type, sender, rawArguments.get(i - 1));
                     if (resolved == null) {
-                        audience.sendMessage(usage);
+                        sender.sendMessage(usage);
                         return false;
                     }
                     resolvedArguments.add(resolved);
@@ -218,7 +210,7 @@ public final class UltraHardcoreParentCommand extends Command {
                         final var resolved = registrar.resolveArgument(
                                 componentType, sender, useDefault ? arrayDefault : rawArguments.get(prefixCount + j));
                         if (resolved == null) {
-                            audience.sendMessage(usage);
+                            sender.sendMessage(usage);
                             return false;
                         }
                         Array.set(array, j, resolved);
@@ -229,7 +221,7 @@ public final class UltraHardcoreParentCommand extends Command {
                     final int argIndex = rawArguments.size() - (method.getParameters().length - i);
                     final var resolved = registrar.resolveArgument(type, sender, rawArguments.get(argIndex));
                     if (resolved == null) {
-                        audience.sendMessage(usage);
+                        sender.sendMessage(usage);
                         return false;
                     }
                     resolvedArguments.add(resolved);
@@ -240,7 +232,7 @@ public final class UltraHardcoreParentCommand extends Command {
         try {
             method.invoke(subCommand.object(), resolvedArguments.toArray(new Object[0]));
         } catch (final IllegalAccessException | InvocationTargetException e) {
-            audience.sendMessage(text().append(prefix())
+            sender.sendMessage(text().append(prefix())
                     .append(text("Une erreur est survenue lors de l'exécution de cette commande..", RED))
                     .build());
             Bukkit.getLogger()

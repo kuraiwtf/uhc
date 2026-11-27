@@ -21,7 +21,6 @@ import dev.kurai.uhc.profile.state.ProfileState;
 import dev.kurai.uhc.timer.AbstractTimer;
 import dev.kurai.uhc.util.CC;
 import lombok.RequiredArgsConstructor;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -43,7 +42,6 @@ import static net.kyori.adventure.text.Component.text;
 @Command(@CommandMeta(name = "host", aliases = "h", description = "Commande de gestion de la partie"))
 public final class HostCommand {
 
-    private final BukkitAudiences bukkitAudiences;
     private final UltraHardcoreAPI ultraHardcore;
 
     @SubCommand(@CommandMeta(name = "add", description = "Ajouter un co-hôte"))
@@ -105,8 +103,7 @@ public final class HostCommand {
         }
 
         timer.setTimeLeft(5);
-        this.bukkitAudiences
-                .player(player)
+        player
                 .sendMessage(prefix().append(text("Vous venez de forcer le timer "))
                         .append(text(timer.getName(), NamedTextColor.GOLD))
                         .append(text(" à "))
@@ -307,7 +304,7 @@ public final class HostCommand {
         inventory.setArmorContents(component.armor());
 
         for (final Player receiver : Bukkit.getOnlinePlayers()) {
-            receiver.playSound(receiver.getLocation(), Sound.ZOMBIE_UNFECT, 1f, 2f);
+            receiver.playSound(receiver.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CURE, 1f, 2f);
         }
 
         profile.state(ProfileState.ALIVE);
@@ -386,8 +383,7 @@ public final class HostCommand {
         final var profile = this.ultraHardcore.profileService().getOrCreateProfile(player.getUniqueId());
         final var editorComponent = profile.getComponent(InventoryEditorComponent.class);
         if (editorComponent == null) {
-            this.bukkitAudiences
-                    .player(player)
+            player
                     .sendMessage(
                             prefix().append(text("Vous n'êtes pas en mode édition d'inventaire.", NamedTextColor.RED))
                                     .build());

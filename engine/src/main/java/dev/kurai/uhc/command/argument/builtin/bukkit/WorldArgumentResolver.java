@@ -1,7 +1,6 @@
 package dev.kurai.uhc.command.argument.builtin.bukkit;
 
 import dev.kurai.uhc.command.argument.ArgumentResolver;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
@@ -17,18 +16,11 @@ import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
 public final class WorldArgumentResolver implements ArgumentResolver<@Nullable World> {
 
-    private final BukkitAudiences bukkitAudiences;
-
-    public WorldArgumentResolver(final BukkitAudiences bukkitAudiences) {
-        this.bukkitAudiences = bukkitAudiences;
-    }
-
     @Override
     public @Nullable World resolve(final CommandSender sender, final String argument) {
         final var world = Bukkit.getWorld(argument);
         if (world == null) {
-            this.bukkitAudiences
-                    .sender(sender)
+            sender
                     .sendMessage(prefix().append(text("Le monde ", RED))
                             .append(text(argument, DARK_RED))
                             .append(text(" n'existe pas.", RED))

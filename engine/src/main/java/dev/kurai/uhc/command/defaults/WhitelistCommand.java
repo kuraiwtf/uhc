@@ -122,7 +122,7 @@ public final class WhitelistCommand {
                         this.ultraHardcore, this.ultraHardcore.whitelistService(), authorization, code)
                 .runTaskTimerAsynchronously(plugin, 0L, 10 * 20L);
 
-        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1, 1);
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1);
         player.sendMessage(prefix("Tentative de&d liaison&r avec le système du&6 bot discord d'Host MC&r en cours..."));
     }
 }

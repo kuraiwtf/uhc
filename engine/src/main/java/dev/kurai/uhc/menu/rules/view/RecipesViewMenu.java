@@ -13,8 +13,9 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public final class RecipesViewMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
-        this.apply(new BorderTemplate(DyeColor.RED.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.RED_STAINED_GLASS_PANE)));
         this.apply(new BackTemplate(this.getPreviousMenu()));
         this.apply(new PaginationTemplate());
 

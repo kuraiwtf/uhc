@@ -11,13 +11,10 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
-
-import static org.bukkit.DyeColor.*;
 
 @NullMarked
 public final class DropRateConfigurationMenu extends Menu {
@@ -32,36 +29,35 @@ public final class DropRateConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(LIME.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.LIME_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(this.modifier, RED, -10));
-        front.set(11, new ValueModifierButton(this.modifier, ORANGE, -5));
-        front.set(12, new ValueModifierButton(this.modifier, YELLOW, -1));
+        front.set(10, new ValueModifierButton(this.modifier, Material.RED_BANNER, -10));
+        front.set(11, new ValueModifierButton(this.modifier, Material.ORANGE_BANNER, -5));
+        front.set(12, new ValueModifierButton(this.modifier, Material.YELLOW_BANNER, -1));
         front.set(13, new ValueButton(this.modifier));
-        front.set(14, new ValueModifierButton(this.modifier, LIGHT_BLUE, 1));
-        front.set(15, new ValueModifierButton(this.modifier, LIME, 5));
-        front.set(16, new ValueModifierButton(this.modifier, GREEN, 10));
+        front.set(14, new ValueModifierButton(this.modifier, Material.LIGHT_BLUE_BANNER, 1));
+        front.set(15, new ValueModifierButton(this.modifier, Material.LIME_BANNER, 5));
+        front.set(16, new ValueModifierButton(this.modifier, Material.GREEN_BANNER, 10));
     }
 
     private static final class ValueModifierButton extends Button {
 
         private final AbstractDropRateModifier dropRateModifier;
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
 
         private ValueModifierButton(
-                final AbstractDropRateModifier dropRateModifier, final DyeColor color, final int modifier) {
+                final AbstractDropRateModifier dropRateModifier, final Material banner, final int modifier) {
             this.dropRateModifier = dropRateModifier;
-            this.color = color;
+            this.banner = banner;
             this.modifier = modifier;
         }
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name(this.modifier > 0 ? "&a+" + this.modifier : "&c" + this.modifier)
-                    .amount(this.modifier)
+                    .amount(Math.abs(this.modifier))
                     .asItemStack();
         }
 
@@ -87,8 +83,6 @@ public final class DropRateConfigurationMenu extends Menu {
                     .amount(this.modifier.getDropRate())
                     .name("&a&l" + this.modifier.getName())
                     .lore("", "&a " + CC.SQUARE + "&f Taux de drop: &a%d%%".formatted(this.modifier.getDropRate()), "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

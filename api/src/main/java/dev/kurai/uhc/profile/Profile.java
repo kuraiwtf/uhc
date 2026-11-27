@@ -9,7 +9,6 @@ import dev.kurai.uhc.profile.state.ProfileState;
 import dev.kurai.uhc.util.api.Identifiable;
 import dev.kurai.uhc.util.api.name.impl.MutableNameable;
 import net.kyori.adventure.audience.ForwardingAudience;
-import net.minecraft.server.v1_8_R3.Packet;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -165,8 +164,6 @@ public interface Profile
     void unregisterPower(final String id);
 
     void sendPacket(final PacketWrapper<?> wrapper);
-
-    void sendPacket(final Packet<?> packet);
 
     default Optional<Player> findPlayer() {
         return Optional.ofNullable(Bukkit.getPlayer(this.getId()));

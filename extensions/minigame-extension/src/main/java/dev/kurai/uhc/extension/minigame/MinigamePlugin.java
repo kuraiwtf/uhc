@@ -14,7 +14,7 @@ public final class MinigamePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         final UltraHardcoreAPI ultraHardcore = UltraHardcoreAPI.getInstance();
-        this.duelService = new DuelService(ultraHardcore.bukkitAudiences());
+        this.duelService = new DuelService();
         ultraHardcore.commandRegistrar().registerCommand(new DuelCommand(this.duelService));
         Bukkit.getPluginManager().registerEvents(new DuelListener(this.duelService), this);
     }

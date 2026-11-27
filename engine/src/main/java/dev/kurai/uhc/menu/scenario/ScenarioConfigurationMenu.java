@@ -16,7 +16,6 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -29,7 +28,7 @@ import static dev.kurai.uhc.util.CC.SQUARE;
 
 public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
-    private static final Button GLASS = new GlassButton(DyeColor.GRAY.getData());
+    private static final Button GLASS = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 
     private final EventService eventService;
     private final ScenarioService scenarioService;
@@ -57,7 +56,7 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
-        this.apply(new BorderTemplate(DyeColor.LIME.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.LIME_STAINED_GLASS_PANE)));
         this.apply(new BackTemplate(this.getPreviousMenu()));
         this.apply(new PaginationTemplate());
 
@@ -77,8 +76,7 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(DyeColor.RED.getDyeData())
+            return new ItemBuilder(Material.RED_DYE)
                     .name("&c&lAucun scénario actif")
                     .lore(
                             "",
@@ -88,8 +86,6 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
                             "&7" + BAR + "&f Désactivez le filtre pour",
                             "  voir tous les scénarios.",
                             "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

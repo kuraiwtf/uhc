@@ -28,7 +28,7 @@ public final class ConfigurationItem extends CustomItem {
 
     @Override
     public ItemStack provideIcon(final Player player) {
-        return new ItemBuilder(Material.REDSTONE_COMPARATOR)
+        return new ItemBuilder(Material.COMPARATOR)
                 .name("&c&lConfigurer la partie&8 " + CC.SQUARE + "&7 Clic-Droit")
                 .lore("", "&7" + CC.BAR + "&f Permet de configurer la partie.", "")
                 .glowing(true)

@@ -6,7 +6,6 @@ import dev.kurai.uhc.command.argument.builtin.bukkit.OfflinePlayerArgumentResolv
 import dev.kurai.uhc.command.argument.builtin.bukkit.PlayerArgumentResolver;
 import dev.kurai.uhc.command.argument.builtin.bukkit.WorldArgumentResolver;
 import dev.kurai.uhc.command.argument.builtin.java.*;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.GameMode;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
@@ -21,12 +20,10 @@ import java.util.Map;
 @NullMarked
 public final class ArgumentResolverRegistrarImpl implements ArgumentResolverRegistrar {
 
-    private final BukkitAudiences bukkitAudiences;
     private final Map<Class<?>, ArgumentResolver<?>> argumentResolvers;
     private final Map<Class<?>, ArgumentResolver<?>> enumResolvers;
 
-    public ArgumentResolverRegistrarImpl(final BukkitAudiences bukkitAudiences) {
-        this.bukkitAudiences = bukkitAudiences;
+    public ArgumentResolverRegistrarImpl() {
         this.argumentResolvers = Maps.newConcurrentMap();
         this.enumResolvers = Maps.newConcurrentMap();
         this.loadArgumentResolvers();
@@ -51,9 +48,9 @@ public final class ArgumentResolverRegistrarImpl implements ArgumentResolverRegi
         this.registerArgumentResolver(long.class, new LongArgumentResolver());
 
         this.registerArgumentResolver(GameMode.class, new GameModeArgumentResolver());
-        this.registerArgumentResolver(OfflinePlayer.class, new OfflinePlayerArgumentResolver(this.bukkitAudiences));
-        this.registerArgumentResolver(Player.class, new PlayerArgumentResolver(this.bukkitAudiences));
-        this.registerArgumentResolver(World.class, new WorldArgumentResolver(this.bukkitAudiences));
+        this.registerArgumentResolver(OfflinePlayer.class, new OfflinePlayerArgumentResolver());
+        this.registerArgumentResolver(Player.class, new PlayerArgumentResolver());
+        this.registerArgumentResolver(World.class, new WorldArgumentResolver());
     }
 
     @Override
@@ -95,6 +92,6 @@ public final class ArgumentResolverRegistrarImpl implements ArgumentResolverRegi
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private ArgumentResolver<?> createEnumResolver(final Class<?> clazz) {
-        return new EnumArgumentResolver(this.bukkitAudiences, clazz);
+        return new EnumArgumentResolver(clazz);
     }
 }

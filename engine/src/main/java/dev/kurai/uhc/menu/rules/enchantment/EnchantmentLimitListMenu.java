@@ -11,7 +11,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -77,7 +76,7 @@ public final class EnchantmentLimitListMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.PURPLE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.PURPLE_STAINED_GLASS_PANE)));
 
         final var enchantments = Enchantment.values();
         for (int i = 0; i < enchantments.length && i < SLOTS.length; i++) {

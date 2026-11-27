@@ -4,15 +4,12 @@ import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.event.defaults.player.PlayerExplosionEvent;
 import dev.kurai.uhc.profile.Profile;
-import net.minecraft.server.v1_8_R3.EntityLightning;
-import net.minecraft.server.v1_8_R3.PacketPlayOutSpawnEntityWeather;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BlockIterator;
@@ -31,24 +28,6 @@ import static org.bukkit.Material.*;
 public final class GlobalUtil {
 
     private GlobalUtil() {}
-
-    public static void summonFakeLightning(final Location location) {
-        for (final Player player : Bukkit.getOnlinePlayers()) {
-            summonFakeLightning(player, location);
-        }
-    }
-
-    public static void summonFakeLightning(final Player viewer, final Location location) {
-        summonFakeLightning(viewer, location, false);
-    }
-
-    public static void summonFakeLightning(final Player viewer, final Location location, final boolean effect) {
-        final var handle = ((CraftPlayer) viewer).getHandle();
-        final var lightning = new EntityLightning(
-                handle.getWorld(), location.getX(), location.getY(), location.getZ(), effect, false);
-        handle.playerConnection.sendPacket(new PacketPlayOutSpawnEntityWeather(lightning));
-        viewer.playSound(viewer.getLocation(), Sound.AMBIENCE_THUNDER, 1F, 1F);
-    }
 
     public static List<Location> spawnDome(final Location center, final double radius, final double density) {
         final List<Location> list = Lists.newArrayList();

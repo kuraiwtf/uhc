@@ -1,11 +1,10 @@
 package dev.kurai.uhc.util;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerHeldItemChange;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.minecraft.server.v1_8_R3.PacketPlayOutSetSlot;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 
 import static dev.kurai.uhc.util.CC.HEART;
@@ -17,8 +16,8 @@ public final class PlayerUtil {
         return player.getHealth();
     }
 
-    public static float getAbsorption(final Player player) {
-        return ((CraftPlayer) player).getHandle().getAbsorptionHearts();
+    public static double getAbsorption(final Player player) {
+        return player.getAbsorptionAmount();
     }
 
     public static double getHealthAndAbsorption(final Player player) {
@@ -88,12 +87,8 @@ public final class PlayerUtil {
             return;
         }
 
-        final var packet = new PacketPlayOutSetSlot(
-                0,
-                retrieveIndex(slot),
-                CraftItemStack.asNMSCopy(player.getInventory().getItem(slot)));
-
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        final WrapperPlayServerHeldItemChange packet = new WrapperPlayServerHeldItemChange(slot);
+        PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
     }
 
     public static void updateHeldItem(final Player player) {

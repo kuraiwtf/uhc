@@ -31,7 +31,7 @@ public final class RockPaperScissorsMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.YELLOW.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.YELLOW_STAINED_GLASS_PANE)));
 
         this.update(front);
     }
@@ -60,7 +60,7 @@ public final class RockPaperScissorsMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.WATCH)
+            return new ItemBuilder(Material.CLOCK)
                     .name("&c&lTemps restant")
                     .lore("", "Il reste §b" + this.instance.timeLeft() + " seconde(s)", "avant la fin du jeu...", "")
                     .amount(this.instance.timeLeft())

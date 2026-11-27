@@ -5,7 +5,6 @@ import dev.kurai.uhc.extension.minigame.duel.instance.DuelInstance;
 import dev.kurai.uhc.extension.minigame.duel.type.DuelType;
 import dev.kurai.uhc.util.CC;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -23,13 +22,8 @@ import static dev.kurai.uhc.util.CC.prefix;
 
 public final class DuelService {
 
-    private final BukkitAudiences audiences;
     private final Collection<DuelRequest> requests = Lists.newArrayList();
     private final Collection<DuelInstance> instances = Lists.newArrayList();
-
-    public DuelService(final BukkitAudiences audiences) {
-        this.audiences = audiences;
-    }
 
     public void sendRequest(final Player sender, final Player receiver, final DuelType duelType) {
         this.requests.add(new DuelRequest(sender.getUniqueId(), receiver.getUniqueId(), duelType, Instant.now()));
@@ -38,9 +32,7 @@ public final class DuelService {
                 .formatted(receiver.getName(), duelType.getName())));
         receiver.sendMessage(prefix("Vous avez reçu une demande de la part de §b%s §fen §6%s§f."
                 .formatted(sender.getName(), duelType.getName())));
-
-        final Audience audience = this.audiences.player(receiver);
-        audience.sendMessage(Component.text()
+        receiver.sendMessage(Component.text()
                 .append(Component.text("UHC", NamedTextColor.YELLOW, TextDecoration.BOLD))
                 .appendSpace()
                 .append(Component.text(CC.BAR, NamedTextColor.GRAY, TextDecoration.BOLD))

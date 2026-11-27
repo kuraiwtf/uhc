@@ -111,9 +111,7 @@ public final class StartServiceImpl implements StartService {
             return;
         }
 
-        this.startTask = new StartCountdownTask(
-                        this.ultraHardcore.bukkitAudiences(),
-                        this.ultraHardcore.gameService().scatterService())
+        this.startTask = new StartCountdownTask(this.ultraHardcore.gameService().scatterService())
                 .runTaskTimer(this.ultraHardcore.plugin(), 0, 20L);
     }
 

@@ -73,18 +73,18 @@ public final class ArmorReplaceScenario extends AbstractScenario implements List
         final var player = event.getPlayer();
         piece.getApply().accept(player, item.clone());
         event.setCancelled(true);
-        player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1f, 1f);
+        player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 1f, 1f);
     }
 
     @Contract(pure = true)
     public @Nullable ArmorPiece retrieveArmorPiece(final @NonNull Material material) {
         return switch (material) {
-            case LEATHER_HELMET, CHAINMAIL_HELMET, IRON_HELMET, GOLD_HELMET, DIAMOND_HELMET -> ArmorPiece.HELMET;
-            case LEATHER_CHESTPLATE, CHAINMAIL_CHESTPLATE, IRON_CHESTPLATE, GOLD_CHESTPLATE, DIAMOND_CHESTPLATE ->
+            case LEATHER_HELMET, CHAINMAIL_HELMET, IRON_HELMET, GOLDEN_HELMET, DIAMOND_HELMET -> ArmorPiece.HELMET;
+            case LEATHER_CHESTPLATE, CHAINMAIL_CHESTPLATE, IRON_CHESTPLATE, GOLDEN_CHESTPLATE, DIAMOND_CHESTPLATE ->
                 ArmorPiece.CHESTPLATE;
-            case LEATHER_LEGGINGS, CHAINMAIL_LEGGINGS, IRON_LEGGINGS, GOLD_LEGGINGS, DIAMOND_LEGGINGS ->
+            case LEATHER_LEGGINGS, CHAINMAIL_LEGGINGS, IRON_LEGGINGS, GOLDEN_LEGGINGS, DIAMOND_LEGGINGS ->
                 ArmorPiece.LEGGINGS;
-            case LEATHER_BOOTS, CHAINMAIL_BOOTS, IRON_BOOTS, GOLD_BOOTS, DIAMOND_BOOTS -> ArmorPiece.BOOTS;
+            case LEATHER_BOOTS, CHAINMAIL_BOOTS, IRON_BOOTS, GOLDEN_BOOTS, DIAMOND_BOOTS -> ArmorPiece.BOOTS;
             default -> null;
         };
     }

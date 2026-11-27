@@ -12,11 +12,7 @@ import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRemoveEntityEffect;
-import net.minecraft.server.v1_8_R3.EntityPlayer;
 import org.bukkit.World;
-import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -25,7 +21,6 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 
 import java.util.Collections;
-import java.util.List;
 
 /**
  * @author Super_Crafting
@@ -43,31 +38,6 @@ public final class FixListener extends PacketListenerAbstract implements Listene
             worldPlayer.hidePlayer(player);
             worldPlayer.showPlayer(player);
         }
-    }
-
-    private static void updateEntity(final Entity entity, final List<Player> observers) {
-        final var world = entity.getWorld();
-        final var worldServer = ((CraftWorld) world).getHandle();
-
-        final var tracker = worldServer.tracker;
-        final var entry = tracker.trackedEntities.get(entity.getEntityId());
-
-        final var nmsPlayers = getNmsPlayers(observers);
-
-        // Force Minecraft to resend packets to the affected clients
-        if (entry != null && entry.trackedPlayers != null) {
-            nmsPlayers.forEach(nmsPlayer -> entry.trackedPlayers.remove(nmsPlayer));
-            for (final EntityPlayer nmsPlayer : nmsPlayers) {
-                entry.updatePlayer(nmsPlayer);
-            }
-        }
-    }
-
-    private static List<EntityPlayer> getNmsPlayers(final List<Player> players) {
-        return players.stream()
-                .map(CraftPlayer.class::cast)
-                .map(CraftPlayer::getHandle)
-                .toList();
     }
 
     @Override
@@ -109,7 +79,7 @@ public final class FixListener extends PacketListenerAbstract implements Listene
     @EventHandler
     public void onTeleport(final PlayerTeleportEvent event) {
         final var player = event.getPlayer();
-        updateEntity(player, player.getWorld().getPlayers());
+        refreshWorld(player.getWorld(), player);
     }
 
     @EventHandler

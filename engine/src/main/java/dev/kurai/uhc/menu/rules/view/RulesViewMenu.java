@@ -21,7 +21,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -94,7 +93,7 @@ public final class RulesViewMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new ModernBorderTemplate(DyeColor.RED.getData(), DyeColor.GRAY.getData()));
+        this.apply(new ModernBorderTemplate(new ItemStack(Material.RED_STAINED_GLASS_PANE), new ItemStack(Material.GRAY_STAINED_GLASS_PANE)));
 
         final var gameService = this.ultraHardcore.gameService();
 
@@ -103,7 +102,7 @@ public final class RulesViewMenu extends Menu {
         front.set(
                 11,
                 new OpenButton(
-                        new ItemBuilder(Material.REDSTONE_COMPARATOR)
+                        new ItemBuilder(Material.COMPARATOR)
                                 .name("&c&lRègles de la partie")
                                 .lore(detailLore(
                                         "&fDésactivées:",
@@ -120,7 +119,7 @@ public final class RulesViewMenu extends Menu {
         front.set(
                 12,
                 new OpenButton(
-                        new ItemBuilder(Material.WORKBENCH)
+                        new ItemBuilder(Material.CRAFTING_TABLE)
                                 .name("&6&lRecettes personnalisées")
                                 .lore(detailLore(
                                         "&fFabriquables:",
@@ -281,12 +280,11 @@ public final class RulesViewMenu extends Menu {
                         + TimeUtil.formatDuration(timer.getTimeLeft() * 1000L)));
         lore.add("");
 
-        return new ItemBuilder(Material.WATCH).name("&6&lTimers").lore(lore).asItemStack();
+        return new ItemBuilder(Material.CLOCK).name("&6&lTimers").lore(lore).asItemStack();
     }
 
     private ItemStack borderIcon() {
-        return new ItemBuilder(Material.STAINED_GLASS)
-                .data(DyeColor.CYAN.getData())
+        return new ItemBuilder(Material.CYAN_STAINED_GLASS)
                 .name("&3&lBordure")
                 .lore(
                         "",
@@ -318,7 +316,7 @@ public final class RulesViewMenu extends Menu {
 
     private ItemStack disconnectIcon(final DisconnectService disconnectService) {
         final int time = disconnectService.disconnectTime();
-        return new ItemBuilder(Material.DARK_OAK_DOOR_ITEM)
+        return new ItemBuilder(Material.DARK_OAK_DOOR)
                 .name("&6&lDéconnexion")
                 .lore(
                         "",

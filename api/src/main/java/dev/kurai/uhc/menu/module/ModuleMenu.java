@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import static org.bukkit.Material.NETHER_STAR;
+import static org.bukkit.Material.YELLOW_STAINED_GLASS_PANE;
 
 public abstract class ModuleMenu extends Menu {
 
@@ -27,7 +28,7 @@ public abstract class ModuleMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer backgroundLayer, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(this.module.color().asDyeColor().getData()));
+        this.apply(new BorderTemplate(new ItemStack(YELLOW_STAINED_GLASS_PANE)));
 
         if (this.module instanceof final RoleModule roleModule) {
             front.set(10, new HiddenCompositionButton(roleModule));

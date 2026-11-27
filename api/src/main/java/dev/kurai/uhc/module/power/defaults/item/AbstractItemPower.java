@@ -1,18 +1,21 @@
 package dev.kurai.uhc.module.power.defaults.item;
 
 import dev.kurai.uhc.UltraHardcoreAPI;
+import dev.kurai.uhc.adventure.UltraHardcoreKey;
 import dev.kurai.uhc.module.power.AbstractPower;
 import dev.kurai.uhc.module.power.restriction.defaults.CooldownPowerRestriction;
 import dev.kurai.uhc.util.ItemBuilder;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.UUID;
 
 public abstract class AbstractItemPower extends AbstractPower {
 
-    public static final String NBT_TAG = "PowerIdentifier";
+    public static final NamespacedKey POWER_KEY = UltraHardcoreKey.namespacedKey("power_identifier");
 
     protected AbstractItemPower(
             final String identifier, final String name, final UUID owner, final UltraHardcoreAPI ultraHardcore) {
@@ -23,7 +26,8 @@ public abstract class AbstractItemPower extends AbstractPower {
 
     public ItemStack getIcon(final Player player) {
         return new ItemBuilder(this.ultraHardcore.powerService().provideIcon(this, player))
-                .tag(NBT_TAG, this.getId())
+                .editMeta(itemMeta -> itemMeta.getPersistentDataContainer()
+                        .set(POWER_KEY, PersistentDataType.STRING, this.identifier))
                 .asItemStack();
     }
 
@@ -47,8 +51,11 @@ public abstract class AbstractItemPower extends AbstractPower {
     public boolean isSimilar(final ItemStack itemStack) {
         return itemStack != null
                 && itemStack.getType() != Material.AIR
-                && ItemBuilder.hasTag(itemStack, NBT_TAG)
-                && ItemBuilder.getTag(itemStack, NBT_TAG).equals(this.getId());
+                && itemStack.getPersistentDataContainer().has(POWER_KEY)
+                && itemStack
+                        .getPersistentDataContainer()
+                        .get(POWER_KEY, PersistentDataType.STRING)
+                        .equals(this.identifier);
     }
 
     public final boolean hasPowerInHand(final Player player) {

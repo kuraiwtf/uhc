@@ -66,9 +66,7 @@ public final class WaitingListener implements Listener {
                         .formatted(profile.getName(), profile.getId().toString()));
         profile.addComponent(new NameComponent(player.getName()));
 
-        this.ultraHardcore
-                .bukkitAudiences()
-                .all()
+        Bukkit.getServer()
                 .sendActionBar(text().append(text(player.getName(), GREEN))
                         .append(text(" a rejoint la partie. "))
                         .append(text('(', DARK_GRAY))

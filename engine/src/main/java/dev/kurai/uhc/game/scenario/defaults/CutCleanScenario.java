@@ -216,10 +216,10 @@ public final class CutCleanScenario extends AbstractScenario implements Listener
                 world.dropItemNaturally(location, new ItemStack(COOKED_CHICKEN, 2));
                 world.dropItemNaturally(location, new ItemStack(FEATHER, 2));
             }
-            case PIG -> world.dropItemNaturally(location, new ItemStack(GRILLED_PORK, 2));
+            case PIG -> world.dropItemNaturally(location, new ItemStack(COOKED_PORKCHOP, 2));
             case SHEEP -> {
                 world.dropItemNaturally(location, new ItemStack(COOKED_MUTTON, 2));
-                world.dropItemNaturally(location, new ItemStack(WOOL));
+                world.dropItemNaturally(location, new ItemStack(WHITE_WOOL));
             }
             case RABBIT -> {
                 world.dropItemNaturally(location, new ItemStack(COOKED_RABBIT, 2));

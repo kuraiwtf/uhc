@@ -52,7 +52,7 @@ public final class RockPaperScissorsInstance extends DuelInstance {
             public void run() {
                 timeLeft--;
                 for (final Player player : players()) {
-                    player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1, 1);
+                    player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 1, 1);
                 }
 
                 if (timeLeft == 0) {

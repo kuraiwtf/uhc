@@ -10,7 +10,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -34,7 +33,7 @@ public final class TicTacToeMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.YELLOW.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.YELLOW_STAINED_GLASS_PANE)));
 
         this.update(front);
     }
@@ -66,11 +65,10 @@ public final class TicTacToeMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final Player player = this.instance.currentPlayer();
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("§6§l" + player.getName())
                     .lore("", "C'est à §b" + player.getName() + "§f de jouer !", "")
-                    .skullOwner(player.getName())
+                    .skullOwner(player)
                     .asItemStack();
         }
     }
@@ -90,9 +88,8 @@ public final class TicTacToeMenu extends Menu {
             final UUID placer = this.instance.placer(this.point);
             final Color color = placer == null ? Color.BLACK : this.instance.color(placer);
 
-            return new ItemBuilder(Material.STAINED_GLASS)
+            return new ItemBuilder(Material.valueOf(color.asDyeColor().name() + "_STAINED_GLASS"))
                     .name("§0")
-                    .data(color.asDyeColor().getData())
                     .glowing(this.instance.aligned(this.point))
                     .asItemStack();
         }

@@ -1,7 +1,6 @@
 package dev.kurai.uhc.command.argument.builtin.java;
 
 import dev.kurai.uhc.command.argument.ArgumentResolver;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.Nullable;
 
@@ -15,11 +14,9 @@ import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
 public final class EnumArgumentResolver<E extends Enum<E>> implements ArgumentResolver<@Nullable E> {
 
-    private final BukkitAudiences bukkitAudiences;
     private final Class<E> enumClass;
 
-    public EnumArgumentResolver(final BukkitAudiences bukkitAudiences, final Class<E> enumClass) {
-        this.bukkitAudiences = bukkitAudiences;
+    public EnumArgumentResolver(final Class<E> enumClass) {
         this.enumClass = enumClass;
     }
 
@@ -31,8 +28,7 @@ public final class EnumArgumentResolver<E extends Enum<E>> implements ArgumentRe
             }
         }
 
-        this.bukkitAudiences
-                .sender(sender)
+        sender
                 .sendMessage(prefix().append(text("La valeur ", RED))
                         .append(text(argument, DARK_RED))
                         .append(text(" est invalide.", RED))

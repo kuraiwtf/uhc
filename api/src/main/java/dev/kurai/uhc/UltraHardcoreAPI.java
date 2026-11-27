@@ -20,7 +20,6 @@ import dev.kurai.uhc.team.TeamService;
 import dev.kurai.uhc.whitelist.WhitelistService;
 import dev.kurai.uhc.win.WinService;
 import dev.kurai.uhc.world.WorldService;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NullUnmarked;
@@ -61,8 +60,6 @@ public abstract class UltraHardcoreAPI {
     public Plugin plugin() {
         return this.plugin;
     }
-
-    public abstract BukkitAudiences bukkitAudiences();
 
     public abstract ActionbarService actionbarService();
 

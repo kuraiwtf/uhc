@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     annotationProcessor(libs.lombok)
-    compileOnly(libs.spigot)
+    compileOnly(libs.paper.api)
 }
 
 tasks {

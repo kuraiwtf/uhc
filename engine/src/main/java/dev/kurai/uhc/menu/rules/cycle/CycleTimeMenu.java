@@ -11,7 +11,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -35,25 +34,25 @@ public final class CycleTimeMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.ORANGE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.ORANGE_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(DyeColor.RED, -5 * 60, this.cycleService));
-        front.set(11, new ValueModifierButton(DyeColor.ORANGE, -60, this.cycleService));
-        front.set(12, new ValueModifierButton(DyeColor.YELLOW, -30, this.cycleService));
+        front.set(10, new ValueModifierButton(Material.RED_BANNER, -5 * 60, this.cycleService));
+        front.set(11, new ValueModifierButton(Material.ORANGE_BANNER, -60, this.cycleService));
+        front.set(12, new ValueModifierButton(Material.YELLOW_BANNER, -30, this.cycleService));
         front.set(13, new ValueButton(this.cycleService));
-        front.set(14, new ValueModifierButton(DyeColor.LIGHT_BLUE, 30, this.cycleService));
-        front.set(15, new ValueModifierButton(DyeColor.LIME, 60, this.cycleService));
-        front.set(16, new ValueModifierButton(DyeColor.GREEN, 5 * 60, this.cycleService));
+        front.set(14, new ValueModifierButton(Material.LIGHT_BLUE_BANNER, 30, this.cycleService));
+        front.set(15, new ValueModifierButton(Material.LIME_BANNER, 60, this.cycleService));
+        front.set(16, new ValueModifierButton(Material.GREEN_BANNER, 5 * 60, this.cycleService));
     }
 
     private static final class ValueModifierButton extends Button {
 
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
         private final CycleService cycleService;
 
-        private ValueModifierButton(final DyeColor color, final int modifier, final CycleService cycleService) {
-            this.color = color;
+        private ValueModifierButton(final Material banner, final int modifier, final CycleService cycleService) {
+            this.banner = banner;
             this.modifier = modifier;
             this.cycleService = cycleService;
         }
@@ -61,8 +60,7 @@ public final class CycleTimeMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final String modifierStr = TimeUtil.formatDuration(Math.abs(this.modifier * 1000L));
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name((this.modifier > 0 ? "&a+" : "&c-") + modifierStr)
                     .amount(Math.max(1, Math.abs(this.modifier / 60)))
                     .asItemStack();
@@ -86,7 +84,7 @@ public final class CycleTimeMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.WATCH)
+            return new ItemBuilder(Material.CLOCK)
                     .name("&6&lDurée du cycle")
                     .lore(
                             "",
@@ -98,8 +96,6 @@ public final class CycleTimeMenu extends Menu {
                             "   &2" + SQUARE + "&f Min:&a " + TimeUtil.formatDuration(MIN_DURATION * 1000L),
                             "   &4" + SQUARE + "&f Max:&c " + TimeUtil.formatDuration(MAX_DURATION * 1000L),
                             "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

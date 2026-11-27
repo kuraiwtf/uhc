@@ -11,7 +11,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,7 +30,7 @@ public final class DisconnectMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.RED.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.RED_STAINED_GLASS_PANE)));
 
         front.set(12, new TimeButton(this.disconnectService));
         front.set(14, new StrategyButton(this.disconnectService));
@@ -48,7 +47,7 @@ public final class DisconnectMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final int time = this.disconnectService.disconnectTime();
-            return new ItemBuilder(Material.WATCH)
+            return new ItemBuilder(Material.CLOCK)
                     .name("&6&lTemps de déconnexion")
                     .lore(
                             "",
@@ -91,7 +90,7 @@ public final class DisconnectMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final DisconnectService.Strategy current = this.disconnectService.strategy();
-            return new ItemBuilder(Material.REDSTONE_COMPARATOR)
+            return new ItemBuilder(Material.COMPARATOR)
                     .name("&6&lStratégie de déconnexion")
                     .lore(
                             "",

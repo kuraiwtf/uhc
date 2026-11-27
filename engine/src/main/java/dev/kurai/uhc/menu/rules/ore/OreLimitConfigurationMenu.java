@@ -10,13 +10,10 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
-
-import static org.bukkit.DyeColor.*;
 
 @NullMarked
 public final class OreLimitConfigurationMenu extends Menu {
@@ -31,33 +28,32 @@ public final class OreLimitConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(CYAN.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.CYAN_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(this.oreType, RED, -10));
-        front.set(11, new ValueModifierButton(this.oreType, ORANGE, -5));
-        front.set(12, new ValueModifierButton(this.oreType, YELLOW, -1));
+        front.set(10, new ValueModifierButton(this.oreType, Material.RED_BANNER, -10));
+        front.set(11, new ValueModifierButton(this.oreType, Material.ORANGE_BANNER, -5));
+        front.set(12, new ValueModifierButton(this.oreType, Material.YELLOW_BANNER, -1));
         front.set(13, new ValueButton(this.oreType));
-        front.set(14, new ValueModifierButton(this.oreType, LIGHT_BLUE, 1));
-        front.set(15, new ValueModifierButton(this.oreType, LIME, 5));
-        front.set(16, new ValueModifierButton(this.oreType, GREEN, 10));
+        front.set(14, new ValueModifierButton(this.oreType, Material.LIGHT_BLUE_BANNER, 1));
+        front.set(15, new ValueModifierButton(this.oreType, Material.LIME_BANNER, 5));
+        front.set(16, new ValueModifierButton(this.oreType, Material.GREEN_BANNER, 10));
     }
 
     private static final class ValueModifierButton extends Button {
 
         private final OreType oreType;
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
 
-        private ValueModifierButton(final OreType oreType, final DyeColor color, final int modifier) {
+        private ValueModifierButton(final OreType oreType, final Material banner, final int modifier) {
             this.oreType = oreType;
-            this.color = color;
+            this.banner = banner;
             this.modifier = modifier;
         }
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name(this.modifier > 0 ? "&a+" + this.modifier : "&c" + this.modifier)
                     .amount(Math.abs(this.modifier))
                     .asItemStack();
@@ -99,8 +95,6 @@ public final class OreLimitConfigurationMenu extends Menu {
                             "  qu'il n'y a &aaucune limite&f.",
                             "")
                     .glowing(limit > 0)
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

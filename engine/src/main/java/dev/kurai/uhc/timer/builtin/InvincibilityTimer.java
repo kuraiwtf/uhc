@@ -63,7 +63,7 @@ public final class InvincibilityTimer extends AbstractTimer implements Listener 
             profile.getActionbar().unregisterActionbarEntry(ACTIONBAR_KEY);
             profile.sendPrefixedMessage("Vous êtes désormais&c vulnérable&r.");
             profile.findPlayer()
-                    .ifPresent(player -> player.playSound(player.getLocation(), Sound.BLAZE_HIT, 1.0f, 1.0f));
+                    .ifPresent(player -> player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_HURT, 1.0f, 1.0f));
         }
     }
 

@@ -21,7 +21,7 @@ public final class LogoutItem extends CustomItem {
 
     @Override
     public ItemStack provideIcon(final Player player) {
-        return new ItemBuilder(Material.DARK_OAK_DOOR_ITEM)
+        return new ItemBuilder(Material.DARK_OAK_DOOR)
                 .name("&c&lQuitter&8 " + CC.SQUARE + " &7Clic-Droit")
                 .lore("", "&7" + CC.BAR + "&f Permet de quitter la partie.", "")
                 .glowing(true)

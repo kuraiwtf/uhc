@@ -11,7 +11,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -32,7 +31,7 @@ public final class BorderConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new ModernBorderTemplate(DyeColor.CYAN.getData(), DyeColor.GRAY.getData()));
+        this.apply(new ModernBorderTemplate(new ItemStack(Material.CYAN_STAINED_GLASS_PANE), new ItemStack(Material.GRAY_STAINED_GLASS_PANE)));
 
         front.set(11, new InitialSizeButton());
         front.set(12, new FinalSizeButton());
@@ -45,8 +44,7 @@ public final class BorderConfigurationMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final var size = INITIAL_SIZE_OPTION.getValue();
-            return new ItemBuilder(Material.STAINED_GLASS)
-                    .data(DyeColor.LIGHT_BLUE.getData())
+            return new ItemBuilder(Material.LIGHT_BLUE_STAINED_GLASS)
                     .name("&a&lTaille initiale")
                     .lore(
                             "",
@@ -73,8 +71,7 @@ public final class BorderConfigurationMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final var size = FINAL_SIZE_OPTION.getValue();
-            return new ItemBuilder(Material.STAINED_GLASS)
-                    .data(DyeColor.RED.getData())
+            return new ItemBuilder(Material.RED_STAINED_GLASS)
                     .name("&c&lTaille finale")
                     .lore(
                             "",

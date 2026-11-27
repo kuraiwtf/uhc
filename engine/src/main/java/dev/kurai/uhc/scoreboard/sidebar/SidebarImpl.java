@@ -9,9 +9,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +18,6 @@ import java.util.UUID;
 public final class SidebarImpl implements Sidebar {
 
     private static final String OBJECTIVE_NAME = "arena";
-    private static final int MAX_ENTRY_LENGTH = 40;
 
     private final UUID uniqueId;
     private final Map<Integer, Component> entries;
@@ -56,20 +53,16 @@ public final class SidebarImpl implements Sidebar {
     public void overrideLine(final int score, final Component content) {
         Preconditions.checkNotNull(content, "content cannot be null");
 
-        if (this.hasEntry(score)) {
-            if (this.entries.get(score).equals(content)) {
-                return;
-            }
-
-            this.removeLine(score);
+        if (content.equals(this.entries.get(score))) {
+            return;
         }
 
         this.writePacket(new WrapperPlayServerUpdateScore(
-                this.entryName(score, content),
+                entryName(score),
                 WrapperPlayServerUpdateScore.Action.CREATE_OR_UPDATE_ITEM,
                 OBJECTIVE_NAME,
                 score,
-                Component.empty(),
+                content,
                 ScoreFormat.blankScore()));
         this.entries.put(score, content);
     }
@@ -80,18 +73,13 @@ public final class SidebarImpl implements Sidebar {
             return;
         }
 
-        final var component = this.entries.get(score);
-        if (component == null) {
-            return;
-        }
-
         this.writePacket(new WrapperPlayServerUpdateScore(
-                this.entryName(score, component),
+                entryName(score),
                 WrapperPlayServerUpdateScore.Action.REMOVE_ITEM,
                 OBJECTIVE_NAME,
                 score,
-                component,
-                ScoreFormat.blankScore()));
+                null,
+                null));
         this.entries.remove(score);
     }
 
@@ -131,24 +119,8 @@ public final class SidebarImpl implements Sidebar {
         user.flushPackets();
     }
 
-    private String entryName(final int score, final Component content) {
-        final String name = this.provideColor(score)
-                + ""
-                + ChatColor.WHITE
-                + LegacyComponentSerializer.legacySection().serialize(content);
-        if (name.length() <= MAX_ENTRY_LENGTH) {
-            return name;
-        }
-
-        int end = MAX_ENTRY_LENGTH;
-        if (name.charAt(end - 1) == ChatColor.COLOR_CHAR) {
-            end--;
-        }
-        return name.substring(0, end);
-    }
-
-    private ChatColor provideColor(final int score) {
-        return ChatColor.values()[score % ChatColor.values().length];
+    private static String entryName(final int score) {
+        return "line_" + score;
     }
 
     private boolean hasEntry(final int line) {

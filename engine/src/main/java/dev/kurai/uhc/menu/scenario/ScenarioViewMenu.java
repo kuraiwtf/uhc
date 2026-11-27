@@ -15,7 +15,6 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -25,7 +24,7 @@ import java.util.List;
 
 public final class ScenarioViewMenu extends PaginatedMenu {
 
-    private static final Button GLASS = new GlassButton(DyeColor.GRAY.getData());
+    private static final Button GLASS = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 
     private final ScenarioService scenarioService;
 
@@ -45,7 +44,7 @@ public final class ScenarioViewMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
-        this.apply(new BorderTemplate(DyeColor.LIME.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.LIME_STAINED_GLASS_PANE)));
         this.apply(new BackTemplate(this.getPreviousMenu()));
         this.apply(new PaginationTemplate());
 
@@ -63,11 +62,9 @@ public final class ScenarioViewMenu extends PaginatedMenu {
     private static final class EmptyButton extends Button {
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(DyeColor.RED.getDyeData())
+            return new ItemBuilder(Material.RED_DYE)
                     .name("&c&lAucun scénario activé")
                     .lore("", "&7" + CC.BAR + "&f Aucun scénario n'est actif.", "")
-                    .lunarTag("unclickable", true)
                     .asItemStack();
         }
     }

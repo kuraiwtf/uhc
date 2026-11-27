@@ -39,7 +39,7 @@ public final class JumpItem extends CustomItem {
             return;
         }
 
-        player.playSound(player.getLocation(), Sound.ENDERMAN_TELEPORT, 1f, 1f);
+        player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1f);
     }
 
     @Override

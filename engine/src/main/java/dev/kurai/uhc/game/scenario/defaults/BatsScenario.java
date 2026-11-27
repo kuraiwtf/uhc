@@ -36,7 +36,7 @@ public final class BatsScenario extends AbstractScenario implements Listener {
 
     @Override
     public ItemStack provideIcon() {
-        return new ItemStack(Material.MONSTER_EGG, 1, (short) 65);
+        return new ItemStack(Material.BAT_SPAWN_EGG);
     }
 
     @EventHandler

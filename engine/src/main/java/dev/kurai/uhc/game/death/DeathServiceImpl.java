@@ -14,7 +14,6 @@ import dev.kurai.uhc.profile.component.DisconnectComponent;
 import dev.kurai.uhc.profile.component.PlayerInformationComponent;
 import dev.kurai.uhc.profile.component.ProcessingDeathComponent;
 import dev.kurai.uhc.profile.state.ProfileState;
-import dev.kurai.uhc.util.ItemBuilder;
 import dev.kurai.uhc.win.BuiltinWinInformation;
 import dev.kurai.uhc.win.WinCelebration;
 import dev.kurai.uhc.win.WinService;
@@ -141,13 +140,13 @@ public final class DeathServiceImpl implements DeathService {
         final Location location = component.lastLocation();
         final List<UUID> droppedItems = Lists.newArrayList();
         for (final ItemStack stack : component.inventory()) {
-            if (!ItemBuilder.hasTag(stack, AbstractItemPower.NBT_TAG)) {
+            if (!stack.getPersistentDataContainer().has(AbstractItemPower.POWER_KEY)) {
                 this.dropAt(location, stack, droppedItems);
             }
         }
 
         for (final ItemStack stack : component.armor()) {
-            if (!ItemBuilder.hasTag(stack, AbstractItemPower.NBT_TAG)) {
+            if (!stack.getPersistentDataContainer().has(AbstractItemPower.POWER_KEY)) {
                 this.dropAt(location, stack, droppedItems);
             }
         }

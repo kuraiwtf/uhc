@@ -8,21 +8,17 @@ import org.jetbrains.annotations.Contract;
 
 public final class GlassButton extends Button {
 
-    private final int data;
+    private final ItemStack display;
 
-    public GlassButton(final int data) {
-        this.data = data;
+    public GlassButton(final ItemStack display) {
+        this.display = display;
     }
 
     @Contract(pure = true)
     @Override
     public ItemStack getIcon() {
-        return new ItemBuilder(Material.STAINED_GLASS_PANE)
-                .data(this.data)
+        return new ItemBuilder(this.display)
                 .name("&0")
-                .lunarTag("unclickable", true)
-                .lunarTag("hideSlotHighlight", true)
-                .lunarTag("hideItemTooltip", true)
                 .asItemStack();
     }
 }

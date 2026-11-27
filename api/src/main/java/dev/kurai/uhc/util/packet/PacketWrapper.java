@@ -1,19 +1,14 @@
 package dev.kurai.uhc.util.packet;
 
-import net.minecraft.server.v1_8_R3.Packet;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.function.Predicate;
 
-public sealed interface PacketWrapper permits MinecraftPacketWrapper, PacketEventsWrapper {
+public sealed interface PacketWrapper permits PacketEventsWrapper {
 
     static PacketWrapper createPacketWrapper(final com.github.retrooper.packetevents.wrapper.PacketWrapper<?> packet) {
         return new PacketEventsWrapper(packet);
-    }
-
-    static PacketWrapper createPacketWrapper(final Packet<?> packet) {
-        return new MinecraftPacketWrapper(packet);
     }
 
     void send(final Player player);

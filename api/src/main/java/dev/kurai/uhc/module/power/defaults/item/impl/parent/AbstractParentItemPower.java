@@ -39,7 +39,7 @@ public abstract class AbstractParentItemPower extends LeftClickItemPower {
         player.setItemInHand(this.currentPower.getIcon(player));
         player.updateInventory();
 
-        player.playSound(player.getLocation(), Sound.WOOD_CLICK, 1F, 1F);
+        player.playSound(player.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 1F, 1F);
         return true;
     }
 

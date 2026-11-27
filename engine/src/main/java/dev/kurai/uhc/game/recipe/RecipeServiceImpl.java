@@ -29,7 +29,7 @@ public final class RecipeServiceImpl implements RecipeService {
         this.insertRecipe("notch_apple", "Pomme de Notch", notchAppleRecipe);
 
         final ShapelessRecipe stringRecipe = new ShapelessRecipe(new ItemStack(Material.STRING));
-        stringRecipe.addIngredient(4, Material.WOOL);
+        stringRecipe.addIngredient(4, Material.WHITE_WOOL);
         this.insertRecipe("string", "Ficelle", stringRecipe);
 
         final ShapelessRecipe diamondRecipe = new ShapelessRecipe(new ItemStack(Material.DIAMOND));

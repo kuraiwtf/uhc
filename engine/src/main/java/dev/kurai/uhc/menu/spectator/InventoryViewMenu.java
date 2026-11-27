@@ -13,14 +13,14 @@ import net.j4c0b3y.api.menu.annotation.AutoUpdate;
 import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionType;
 
 import java.text.DecimalFormat;
 
@@ -41,7 +41,7 @@ public final class InventoryViewMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
-        final GlassButton glass = new GlassButton(DyeColor.GRAY.getData());
+        final GlassButton glass = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
         back.row(4, glass);
 
         int inventorySlot = 0;
@@ -60,8 +60,7 @@ public final class InventoryViewMenu extends Menu {
                 front.set(
                         armorSlot++,
                         5,
-                        new ItemButton(new ItemBuilder(Material.INK_SACK)
-                                .data(DyeColor.RED.getDyeData())
+                        new ItemButton(new ItemBuilder(Material.RED_DYE)
                                 .name("&c&lAucune pièce")
                                 .lore("", "&cCe joueur ne porte pas", "&cde pièce d'armure à cet", "&cemplacement.", "")
                                 .asItemStack()));
@@ -102,10 +101,7 @@ public final class InventoryViewMenu extends Menu {
                             "&8 "
                                     + SQUARE
                                     + "&r Absorption: &e"
-                                    + decimalFormat.format(((CraftPlayer) this.target)
-                                                    .getHandle()
-                                                    .getAbsorptionHearts()
-                                            / 2)
+                                    + decimalFormat.format(this.target.getAbsorptionAmount() / 2)
                                     + "§6"
                                     + HEART,
                             "",
@@ -191,8 +187,8 @@ public final class InventoryViewMenu extends Menu {
             }
             lines.add("");
 
-            return new ItemBuilder(Material.POTION)
-                    .data(16421)
+            return new ItemBuilder(Material.SPLASH_POTION)
+                    .editMeta(PotionMeta.class, meta -> meta.setBasePotionType(PotionType.STRONG_HEALING))
                     .name("&d&lEffets")
                     .lore(lines)
                     .addFlags(ItemFlag.values())
@@ -213,8 +209,7 @@ public final class InventoryViewMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final Location location = this.target.getLocation();
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("&b&l%s".formatted(this.target.getName()))
                     .lore(
                             "",
@@ -240,7 +235,7 @@ public final class InventoryViewMenu extends Menu {
                                     + "&r Marche: &a%.1f%%".formatted(((this.target.getWalkSpeed() / 0.2) * 100)),
                             "&8 " + SQUARE + "&r Vol: &a%.1f%%".formatted(((this.target.getFlySpeed() / 0.1) * 100)),
                             "")
-                    .skullOwner(this.target.getName())
+                    .skullOwner(this.target)
                     .asItemStack();
         }
     }

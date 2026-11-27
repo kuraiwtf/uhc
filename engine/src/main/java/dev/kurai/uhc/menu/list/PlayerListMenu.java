@@ -14,7 +14,7 @@ import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
-import org.bukkit.DyeColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -44,7 +44,7 @@ public final class PlayerListMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
-        this.apply(new BorderTemplate(DyeColor.ORANGE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.ORANGE_STAINED_GLASS_PANE)));
         this.apply(new PaginationTemplate());
 
         foreground.center(new PaginationSlot(this));
@@ -78,11 +78,10 @@ public final class PlayerListMenu extends PaginatedMenu {
             lines.add("&e&l»&r Cliquez-ici pour accéder aux composants.");
             lines.add("");
 
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("&6&l" + this.profile.getName())
                     .lore(lines)
-                    .skullOwner(this.profile.getName())
+                    .skullOwner(Bukkit.getOfflinePlayer(this.profile.getId()))
                     .asItemStack();
         }
 

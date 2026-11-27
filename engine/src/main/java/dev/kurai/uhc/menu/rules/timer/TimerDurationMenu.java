@@ -12,7 +12,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -34,33 +33,32 @@ public final class TimerDurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.ORANGE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.ORANGE_STAINED_GLASS_PANE)));
 
-        front.set(10, new TimeModifierButton(this.timer, DyeColor.RED, -5 * 60));
-        front.set(11, new TimeModifierButton(this.timer, DyeColor.ORANGE, -60));
-        front.set(12, new TimeModifierButton(this.timer, DyeColor.YELLOW, -30));
+        front.set(10, new TimeModifierButton(this.timer, Material.RED_BANNER, -5 * 60));
+        front.set(11, new TimeModifierButton(this.timer, Material.ORANGE_BANNER, -60));
+        front.set(12, new TimeModifierButton(this.timer, Material.YELLOW_BANNER, -30));
         front.set(13, new CurrentValueButton(this.timer));
-        front.set(14, new TimeModifierButton(this.timer, DyeColor.LIGHT_BLUE, 30));
-        front.set(15, new TimeModifierButton(this.timer, DyeColor.LIME, 60));
-        front.set(16, new TimeModifierButton(this.timer, DyeColor.GREEN, 5 * 60));
+        front.set(14, new TimeModifierButton(this.timer, Material.LIGHT_BLUE_BANNER, 30));
+        front.set(15, new TimeModifierButton(this.timer, Material.LIME_BANNER, 60));
+        front.set(16, new TimeModifierButton(this.timer, Material.GREEN_BANNER, 5 * 60));
     }
 
     private static final class TimeModifierButton extends Button {
 
         private final AbstractTimer timer;
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
 
-        private TimeModifierButton(final AbstractTimer timer, final DyeColor color, final int modifier) {
+        private TimeModifierButton(final AbstractTimer timer, final Material banner, final int modifier) {
             this.timer = timer;
-            this.color = color;
+            this.banner = banner;
             this.modifier = modifier;
         }
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name((this.modifier > 0 ? "&a+" : "&c") + TimeUtil.formatDuration(this.modifier * 1000L))
                     .amount(Math.min(Math.abs(this.modifier) / 60, 64))
                     .asItemStack();
@@ -118,12 +116,10 @@ public final class TimerDurationMenu extends Menu {
             lines.add("  les boutons autour.");
             lines.add("");
 
-            return new ItemBuilder(Material.WATCH)
+            return new ItemBuilder(Material.CLOCK)
                     .name("&6&l" + this.timer.getName())
                     .lore(lines)
                     .amount(Math.clamp(timeLeft / 60, 1, 64))
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

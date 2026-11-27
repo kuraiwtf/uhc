@@ -79,9 +79,8 @@ public final class FourInARowMenu extends Menu {
             final UUID placer = this.instance.placer(this.column, this.row);
             final DyeColor color = placer == null ? DyeColor.GRAY : this.instance.color(placer).asDyeColor();
 
-            return new ItemBuilder(Material.STAINED_GLASS_PANE)
+            return new ItemBuilder(Material.valueOf(color.name() + "_STAINED_GLASS_PANE"))
                     .name("§0")
-                    .data(color.getData())
                     .glowing(this.instance.aligned(this.column, this.row))
                     .asItemStack();
         }
@@ -95,8 +94,7 @@ public final class FourInARowMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.STAINED_GLASS_PANE)
-                    .data(DyeColor.LIME.getData())
+            return new ItemBuilder(Material.LIME_STAINED_GLASS_PANE)
                     .name("&e&lColonne")
                     .lore("Cliquez sur une colonne pour &ajouer&f.", "", "&6» &eCliquez sur cette colonne pour jouer")
                     .asItemStack();
@@ -111,17 +109,17 @@ public final class FourInARowMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            final String name = this.instance.currentPlayer().getName();
+            final Player player = this.instance.currentPlayer();
+            final String name = player.getName();
 
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name("&e&l" + name)
                     .lore(
                             "C'est au tour de &e" + name + "&f de",
                             "jouer.",
                             "",
                             "&6» &eCliquez sur une colonne pour jouer.")
-                    .skullOwner(name)
+                    .skullOwner(player)
                     .asItemStack();
         }
     }

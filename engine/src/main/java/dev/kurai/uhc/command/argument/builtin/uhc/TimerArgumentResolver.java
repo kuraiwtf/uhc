@@ -3,7 +3,6 @@ package dev.kurai.uhc.command.argument.builtin.uhc;
 import dev.kurai.uhc.command.argument.ArgumentResolver;
 import dev.kurai.uhc.timer.AbstractTimer;
 import dev.kurai.uhc.timer.TimerService;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.Nullable;
 
@@ -16,11 +15,9 @@ import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
 public final class TimerArgumentResolver implements ArgumentResolver<@Nullable AbstractTimer> {
 
-    private final BukkitAudiences bukkitAudiences;
     private final TimerService timerService;
 
-    public TimerArgumentResolver(final BukkitAudiences bukkitAudiences, final TimerService timerService) {
-        this.bukkitAudiences = bukkitAudiences;
+    public TimerArgumentResolver(final TimerService timerService) {
         this.timerService = timerService;
     }
 
@@ -29,8 +26,7 @@ public final class TimerArgumentResolver implements ArgumentResolver<@Nullable A
         final var found = this.timerService.getTimer(argument).orElse(null);
 
         if (found == null) {
-            this.bukkitAudiences
-                    .sender(sender)
+            sender
                     .sendMessage(prefix().append(text("Le timer ", RED))
                             .append(text(argument, DARK_RED))
                             .append(text(" n'existe pas.", RED))

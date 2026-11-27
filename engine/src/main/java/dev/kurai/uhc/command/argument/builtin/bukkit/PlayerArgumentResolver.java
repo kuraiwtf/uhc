@@ -1,7 +1,6 @@
 package dev.kurai.uhc.command.argument.builtin.bukkit;
 
 import dev.kurai.uhc.command.argument.ArgumentResolver;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -17,12 +16,6 @@ import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
 public final class PlayerArgumentResolver implements ArgumentResolver<@Nullable Player> {
 
-    private final BukkitAudiences bukkitAudiences;
-
-    public PlayerArgumentResolver(final BukkitAudiences bukkitAudiences) {
-        this.bukkitAudiences = bukkitAudiences;
-    }
-
     @Override
     public @Nullable Player resolve(final CommandSender sender, final String argument) {
         final var found = Bukkit.getPlayer(argument);
@@ -31,8 +24,7 @@ public final class PlayerArgumentResolver implements ArgumentResolver<@Nullable 
         }
 
         if (found == null || !found.isOnline()) {
-            this.bukkitAudiences
-                    .sender(sender)
+            sender
                     .sendMessage(prefix().append(text("Le joueur ", RED))
                             .append(text(argument, DARK_RED))
                             .append(text(" n'existe pas.", RED))

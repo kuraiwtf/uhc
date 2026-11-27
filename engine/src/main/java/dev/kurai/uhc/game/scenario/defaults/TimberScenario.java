@@ -41,7 +41,7 @@ public final class TimberScenario extends AbstractScenario implements Listener {
 
     @Override
     public ItemStack provideIcon() {
-        return new ItemStack(Material.LOG);
+        return new ItemStack(Material.OAK_LOG);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -58,8 +58,8 @@ public final class TimberScenario extends AbstractScenario implements Listener {
         giveOrDrop(
                 player,
                 block.getLocation().clone().add(0.5, 0.5, 0.5),
-                new ItemStack(block.getType(), 1, block.getData()));
-        block.getWorld().playSound(block.getLocation(), Sound.DIG_WOOD, 1f, 1f);
+                new ItemStack(block.getType()));
+        block.getWorld().playSound(block.getLocation(), Sound.BLOCK_WOOD_BREAK, 1f, 1f);
         block.setType(Material.AIR);
 
         new TimberTask(player, logs).runTaskTimer(this.ultraHardcore.plugin(), 0, 4L);
@@ -132,10 +132,10 @@ public final class TimberScenario extends AbstractScenario implements Listener {
                 }
 
                 final var world = log.getWorld();
-                final var stack = new ItemStack(log.getType(), 1, log.getData());
+                final var stack = new ItemStack(log.getType());
                 giveOrDrop(this.player, log.getLocation().clone().add(0.5, 0.5, 0.5), stack);
 
-                world.playSound(log.getLocation(), Sound.DIG_WOOD, 1f, 1f);
+                world.playSound(log.getLocation(), Sound.BLOCK_WOOD_BREAK, 1f, 1f);
                 log.setType(Material.AIR);
             }
         }

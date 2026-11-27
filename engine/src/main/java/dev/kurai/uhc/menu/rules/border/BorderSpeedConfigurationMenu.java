@@ -9,7 +9,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -29,32 +28,31 @@ public final class BorderSpeedConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.CYAN.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.CYAN_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(DyeColor.RED, -1.0f));
-        front.set(11, new ValueModifierButton(DyeColor.ORANGE, -0.5f));
-        front.set(12, new ValueModifierButton(DyeColor.YELLOW, -0.1f));
+        front.set(10, new ValueModifierButton(Material.RED_BANNER, -1.0f));
+        front.set(11, new ValueModifierButton(Material.ORANGE_BANNER, -0.5f));
+        front.set(12, new ValueModifierButton(Material.YELLOW_BANNER, -0.1f));
         front.set(13, new ValueButton());
-        front.set(14, new ValueModifierButton(DyeColor.LIGHT_BLUE, 0.1f));
-        front.set(15, new ValueModifierButton(DyeColor.LIME, 0.5f));
-        front.set(16, new ValueModifierButton(DyeColor.GREEN, 1.0f));
+        front.set(14, new ValueModifierButton(Material.LIGHT_BLUE_BANNER, 0.1f));
+        front.set(15, new ValueModifierButton(Material.LIME_BANNER, 0.5f));
+        front.set(16, new ValueModifierButton(Material.GREEN_BANNER, 1.0f));
     }
 
     private static final class ValueModifierButton extends Button {
 
-        private final DyeColor color;
+        private final Material banner;
         private final float modifier;
 
-        private ValueModifierButton(final DyeColor color, final float modifier) {
-            this.color = color;
+        private ValueModifierButton(final Material banner, final float modifier) {
+            this.banner = banner;
             this.modifier = modifier;
         }
 
         @Override
         public ItemStack getIcon() {
             final var modifierStr = String.format("%.1f", Math.abs(this.modifier));
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name(this.modifier > 0 ? "&a+" + modifierStr : "&c-" + modifierStr)
                     .amount((int) Math.max(1, Math.abs(this.modifier * 10)))
                     .asItemStack();
@@ -83,8 +81,6 @@ public final class BorderSpeedConfigurationMenu extends Menu {
                             "&7" + BAR + "&f La vitesse à laquelle",
                             "  la bordure se &bréduit&f.",
                             "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

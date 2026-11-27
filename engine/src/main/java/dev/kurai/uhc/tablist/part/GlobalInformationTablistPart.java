@@ -7,9 +7,7 @@ import dev.kurai.uhc.util.CC;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.minecraft.server.v1_8_R3.MinecraftServer;
 import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 import static net.kyori.adventure.text.Component.text;
@@ -30,9 +28,9 @@ public final class GlobalInformationTablistPart implements TabListPart {
 
     @Override
     public Component render(final Player player) {
-        final int ping = ((CraftPlayer) player).getHandle().ping;
+        final int ping = player.getPing();
         final var pingColor = this.providePingColor(ping);
-        final var tps = MinecraftServer.getServer().recentTps[0];
+        final var tps = Bukkit.getTPS()[0];
 
         final AbstractModule module = this.ultraHardcore.moduleService().getCurrentModule();
         return text().append(text('-', DARK_GRAY))

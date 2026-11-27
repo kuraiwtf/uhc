@@ -12,10 +12,8 @@ java {
 val menuApiJar = file("../libs/MenuAPI-core-1.5.5.jar")
 
 dependencies {
-  api(platform(libs.adventure.bom))
-  api(libs.bundles.apollo)
-  api(libs.bundles.adventure)
   api(libs.bundles.jackson)
+  compileOnlyApi(libs.apollo.api)
   compileOnlyApi(files(menuApiJar))
   api(libs.entity.lib)
   api(libs.actionbar.api)
@@ -23,7 +21,7 @@ dependencies {
   api(libs.fastutil)
   annotationProcessor(libs.lombok)
   compileOnly(libs.packetevents.spigot)
-  compileOnly(libs.spigot)
+  compileOnly(libs.paper.api)
 }
 
 tasks.jar {

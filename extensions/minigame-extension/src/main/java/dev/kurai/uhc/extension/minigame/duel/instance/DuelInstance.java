@@ -6,7 +6,6 @@ import dev.kurai.uhc.extension.minigame.duel.type.DuelType;
 import net.j4c0b3y.api.menu.Menu;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.audience.ForwardingAudience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
@@ -25,8 +24,6 @@ public abstract class DuelInstance implements ForwardingAudience {
 
     private static final long RESULT_DISPLAY_TICKS = 3 * 20L;
 
-    protected final BukkitAudiences bukkitAudiences;
-
     protected final Player first;
     protected final Player second;
 
@@ -37,8 +34,6 @@ public abstract class DuelInstance implements ForwardingAudience {
     private @Nullable Consumer<DuelInstance> finishListener;
 
     protected DuelInstance(final UUID first, final UUID second, final DuelType duelType) {
-        this.bukkitAudiences = UltraHardcoreAPI.getInstance().bukkitAudiences();
-
         this.first = Bukkit.getPlayer(first);
         this.second = Bukkit.getPlayer(second);
 
@@ -142,9 +137,7 @@ public abstract class DuelInstance implements ForwardingAudience {
                         RESULT_DISPLAY_TICKS);
     }
 
-    public void update() {
-
-    }
+    public void update() {}
 
     public void onStop() {}
 
@@ -165,7 +158,8 @@ public abstract class DuelInstance implements ForwardingAudience {
     }
 
     public boolean involves(final UUID player) {
-        return this.first.getUniqueId().equals(player) || this.second.getUniqueId().equals(player);
+        return this.first.getUniqueId().equals(player)
+                || this.second.getUniqueId().equals(player);
     }
 
     public Collection<Player> players() {
@@ -174,6 +168,6 @@ public abstract class DuelInstance implements ForwardingAudience {
 
     @Override
     public @NotNull Iterable<? extends Audience> audiences() {
-        return Lists.newArrayList(this.bukkitAudiences.player(this.first), this.bukkitAudiences.player(this.second));
+        return Lists.newArrayList(this.first, this.second);
     }
 }

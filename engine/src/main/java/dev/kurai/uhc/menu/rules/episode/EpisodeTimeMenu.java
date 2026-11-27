@@ -11,7 +11,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -32,25 +31,25 @@ public final class EpisodeTimeMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(DyeColor.CYAN.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.CYAN_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(DyeColor.RED, -5 * 60, this.episodeService));
-        front.set(11, new ValueModifierButton(DyeColor.ORANGE, -60, this.episodeService));
-        front.set(12, new ValueModifierButton(DyeColor.YELLOW, -30, this.episodeService));
+        front.set(10, new ValueModifierButton(Material.RED_BANNER, -5 * 60, this.episodeService));
+        front.set(11, new ValueModifierButton(Material.ORANGE_BANNER, -60, this.episodeService));
+        front.set(12, new ValueModifierButton(Material.YELLOW_BANNER, -30, this.episodeService));
         front.set(13, new ValueButton(this.episodeService));
-        front.set(14, new ValueModifierButton(DyeColor.LIGHT_BLUE, 30, this.episodeService));
-        front.set(15, new ValueModifierButton(DyeColor.LIME, 60, this.episodeService));
-        front.set(16, new ValueModifierButton(DyeColor.GREEN, 5 * 60, this.episodeService));
+        front.set(14, new ValueModifierButton(Material.LIGHT_BLUE_BANNER, 30, this.episodeService));
+        front.set(15, new ValueModifierButton(Material.LIME_BANNER, 60, this.episodeService));
+        front.set(16, new ValueModifierButton(Material.GREEN_BANNER, 5 * 60, this.episodeService));
     }
 
     private static final class ValueModifierButton extends Button {
 
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
         private final EpisodeService episodeService;
 
-        private ValueModifierButton(final DyeColor color, final int modifier, final EpisodeService episodeService) {
-            this.color = color;
+        private ValueModifierButton(final Material banner, final int modifier, final EpisodeService episodeService) {
+            this.banner = banner;
             this.modifier = modifier;
             this.episodeService = episodeService;
         }
@@ -58,8 +57,7 @@ public final class EpisodeTimeMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final String modifierStr = TimeUtil.formatDuration(Math.abs(this.modifier * 1000L));
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name((this.modifier > 0 ? "&a+" : "&c-") + modifierStr)
                     .amount(Math.max(1, Math.abs(this.modifier / 60)))
                     .asItemStack();
@@ -92,8 +90,6 @@ public final class EpisodeTimeMenu extends Menu {
                                     + "&f Durée: &b"
                                     + TimeUtil.formatDuration(this.episodeService.getTimePerEpisode() * 1000L),
                             "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

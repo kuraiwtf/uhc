@@ -5,7 +5,6 @@ import dev.kurai.uhc.timer.annotation.Duration;
 import dev.kurai.uhc.util.api.annotation.Identifier;
 import dev.kurai.uhc.util.api.annotation.Name;
 import dev.kurai.uhc.world.WorldService;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -23,11 +22,9 @@ public final class BorderTimer extends AbstractTimer {
     static final String IDENTIFIER = "border";
 
     private final WorldService worldService;
-    private final BukkitAudiences bukkitAudiences;
 
-    public BorderTimer(final WorldService worldService, final BukkitAudiences bukkitAudiences) {
+    public BorderTimer(final WorldService worldService) {
         this.worldService = worldService;
-        this.bukkitAudiences = bukkitAudiences;
     }
 
     @Override
@@ -37,8 +34,7 @@ public final class BorderTimer extends AbstractTimer {
                 / Math.max(0.01f, SHRINK_SPEED_OPTION.getValue());
         world.getWorldBorder().setSize(FINAL_SIZE_OPTION.getValue() * 2, (long) time);
 
-        this.bukkitAudiences
-                .all()
+        Bukkit.getServer()
                 .sendMessage(MiniMessage.miniMessage()
                         .deserialize(
                                 "<st><dark_red>+------</dark_red><red>-------</red>-------<red>-------</red><dark_red>------+</dark_red></st><newline><newline>"
@@ -48,6 +44,6 @@ public final class BorderTimer extends AbstractTimer {
                                 resolver("final_size", inserting(text(FINAL_SIZE_OPTION.getValue())))));
 
         Bukkit.getOnlinePlayers()
-                .forEach(player -> player.playSound(player.getLocation(), Sound.ENDERDRAGON_GROWL, 1.0f, 1.0f));
+                .forEach(player -> player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.0f));
     }
 }

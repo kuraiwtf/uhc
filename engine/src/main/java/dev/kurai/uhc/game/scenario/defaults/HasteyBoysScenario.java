@@ -53,8 +53,8 @@ public final class HasteyBoysScenario extends AbstractScenario implements Listen
             return;
         }
 
-        result.addUnsafeEnchantment(Enchantment.DIG_SPEED, 3);
-        result.addUnsafeEnchantment(Enchantment.DURABILITY, 3);
+        result.addUnsafeEnchantment(Enchantment.EFFICIENCY, 3);
+        result.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
         event.getInventory().setResult(result);
     }
 }

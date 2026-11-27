@@ -29,7 +29,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -53,7 +52,7 @@ public final class RulesMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new ModernBorderTemplate(DyeColor.RED.getData(), DyeColor.GRAY.getData()));
+        this.apply(new ModernBorderTemplate(new ItemStack(Material.RED_STAINED_GLASS_PANE), new ItemStack(Material.GRAY_STAINED_GLASS_PANE)));
 
         final var gameService = this.ultraHardcore.gameService();
         final var cycleService = gameService.cycleService();
@@ -62,7 +61,7 @@ public final class RulesMenu extends Menu {
         } else {
             front.set(
                     4,
-                    new ItemButton(new ItemBuilder(Material.WATCH)
+                    new ItemButton(new ItemBuilder(Material.CLOCK)
                             .name("&6&lCycle")
                             .lore(
                                     "",
@@ -101,7 +100,7 @@ public final class RulesMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.REDSTONE_COMPARATOR)
+            return new ItemBuilder(Material.COMPARATOR)
                     .name("&c&lRègles de la partie")
                     .lore("", "&7" + BAR + "&r Permet de modifier", "  les&c règles&r de la&d partie&r.", "")
                     .glowing(true)
@@ -127,7 +126,7 @@ public final class RulesMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.WORKBENCH)
+            return new ItemBuilder(Material.CRAFTING_TABLE)
                     .name("&6&lRecettes personnalisées")
                     .lore("", "&7" + BAR + "&r Permet de modifier", "  les&6 recettes&r de la&d partie&r.", "")
                     .asItemStack();
@@ -176,8 +175,7 @@ public final class RulesMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.STAINED_GLASS)
-                    .data(DyeColor.CYAN.getData())
+            return new ItemBuilder(Material.CYAN_STAINED_GLASS)
                     .name("&3&lBordure")
                     .lore(
                             "",
@@ -265,7 +263,7 @@ public final class RulesMenu extends Menu {
         public ItemStack getIcon() {
             final int time =
                     this.ultraHardcore.gameService().disconnectService().disconnectTime();
-            return new ItemBuilder(Material.DARK_OAK_DOOR_ITEM)
+            return new ItemBuilder(Material.DARK_OAK_DOOR)
                     .name("&6&lDéconnexion")
                     .lore(
                             "",
@@ -311,7 +309,7 @@ public final class RulesMenu extends Menu {
             final var timer = borderTimerOpt.get();
             final var timeLeft = timer.getTimeLeft() * 1000L;
 
-            return new ItemBuilder(Material.IRON_FENCE)
+            return new ItemBuilder(Material.IRON_BARS)
                     .name("&6&lRéduction de la bordure")
                     .lore(
                             "",
@@ -352,7 +350,7 @@ public final class RulesMenu extends Menu {
         @Override
         public ItemStack getIcon() {
             final int duration = this.cycleService.totalCycleDuration();
-            return new ItemBuilder(Material.WATCH)
+            return new ItemBuilder(Material.CLOCK)
                     .name("&6&lDurée d'un cycle")
                     .lore(
                             "",

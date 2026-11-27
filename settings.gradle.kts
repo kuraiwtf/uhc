@@ -7,6 +7,7 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
         maven("https://repo.lunarclient.dev")
+        maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://jitpack.io")
         maven("https://repo.aikar.co/nexus/content/repositories/aikar/")
         maven("https://repo.codemc.io/repository/maven-releases/")

@@ -11,24 +11,16 @@ import dev.kurai.uhc.command.argument.ArgumentResolverRegistrarImpl;
 import dev.kurai.uhc.command.argument.annotation.Argument;
 import dev.kurai.uhc.command.argument.data.ArgumentData;
 import dev.kurai.uhc.command.impl.SubCommandData;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.Bukkit;
-import org.bukkit.command.SimpleCommandMap;
-import org.bukkit.plugin.SimplePluginManager;
-
-import java.lang.reflect.Field;
-import java.util.HashMap;
 
 public final class CommandRegistrarImpl implements CommandRegistrar {
 
-    private final BukkitAudiences bukkitAudiences;
     private final ArgumentResolverRegistrar argumentResolverRegistrar;
     private PermissionProvider permissionProvider;
     private UsageProvider usageProvider;
 
     public CommandRegistrarImpl(final UltraHardcoreAPI ultraHardcore) {
-        this.bukkitAudiences = ultraHardcore.bukkitAudiences();
-        this.argumentResolverRegistrar = new ArgumentResolverRegistrarImpl(this.bukkitAudiences);
+        this.argumentResolverRegistrar = new ArgumentResolverRegistrarImpl();
         this.permissionProvider = new BuiltinPermissionProvider();
         this.usageProvider = new BuiltinUsageProvider();
     }
@@ -105,7 +97,7 @@ public final class CommandRegistrarImpl implements CommandRegistrar {
         }
 
         this.registerCommand(
-                new UltraHardcoreParentCommand(meta, this.bukkitAudiences, this, subCommands, defaultCommand));
+                new UltraHardcoreParentCommand(meta, this, subCommands, defaultCommand));
     }
 
     private void registerOrphanCommand(final Object object) {
@@ -123,7 +115,7 @@ public final class CommandRegistrarImpl implements CommandRegistrar {
             }
 
             this.registerCommand(
-                    new UltraHardcoreOrphanCommand(commandMeta, this.bukkitAudiences, this, object, method, arguments));
+                    new UltraHardcoreOrphanCommand(commandMeta, this, object, method, arguments));
         }
     }
 
@@ -131,50 +123,13 @@ public final class CommandRegistrarImpl implements CommandRegistrar {
         this.unregisterCommand(command.getName());
         command.getAliases().forEach(this::unregisterCommand);
 
-        this.getCommandMap().register("uhc", command);
+        Bukkit.getCommandMap().register("uhc", command);
     }
 
     @Override
     public void unregisterCommand(final String name) {
-        try {
-            final var commandMap = this.getCommandMap();
-            final var map = this.getPrivateField(commandMap, "knownCommands");
-            @SuppressWarnings("unchecked")
-            final HashMap<String, org.bukkit.command.Command> knownCommands =
-                    (HashMap<String, org.bukkit.command.Command>) map;
-            knownCommands.remove(name);
-            knownCommands.remove("uhc:" + name);
-        } catch (final Exception e) {
-            Bukkit.getLogger().log(java.util.logging.Level.SEVERE, "Could not unregister command", e);
-        }
-    }
-
-    private Object getPrivateField(final Object object, final String field)
-            throws SecurityException, NoSuchFieldException, IllegalArgumentException, IllegalAccessException {
-        final Class<?> clazz = object.getClass();
-        final Field objectField = clazz.getDeclaredField(field);
-        objectField.setAccessible(true);
-        final Object result = objectField.get(object);
-        objectField.setAccessible(false);
-        return result;
-    }
-
-    private SimpleCommandMap getCommandMap() {
-        final var server = Bukkit.getServer();
-        final var pluginManager = (SimplePluginManager) server.getPluginManager();
-
-        final Field commandMap;
-        try {
-            commandMap = pluginManager.getClass().getDeclaredField("commandMap");
-        } catch (final NoSuchFieldException e) {
-            throw new RuntimeException(e);
-        }
-
-        commandMap.setAccessible(true);
-        try {
-            return (SimpleCommandMap) commandMap.get(pluginManager);
-        } catch (final IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
+        final var knownCommands = Bukkit.getCommandMap().getKnownCommands();
+        knownCommands.remove(name);
+        knownCommands.remove("uhc:" + name);
     }
 }

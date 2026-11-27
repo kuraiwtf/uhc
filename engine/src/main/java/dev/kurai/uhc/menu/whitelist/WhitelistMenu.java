@@ -17,7 +17,6 @@ import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
 import net.j4c0b3y.api.menu.pagination.PaginationSlot;
 import org.bukkit.Bukkit;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -34,7 +33,7 @@ import static dev.kurai.uhc.util.CC.SQUARE;
 @NullMarked
 public final class WhitelistMenu extends PaginatedMenu {
 
-    private static final Button GLASS = new GlassButton(DyeColor.GRAY.getData());
+    private static final Button GLASS = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 
     private final WhitelistService whitelistService;
     private final boolean filterOfflineOnly;
@@ -66,7 +65,7 @@ public final class WhitelistMenu extends PaginatedMenu {
 
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer foreground) {
-        this.apply(new BorderTemplate(DyeColor.CYAN.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.CYAN_STAINED_GLASS_PANE)));
         this.apply(new BackTemplate(this.getPreviousMenu()));
         this.apply(new PaginationTemplate());
 
@@ -101,8 +100,7 @@ public final class WhitelistMenu extends PaginatedMenu {
             final var executorOffline = Bukkit.getOfflinePlayer(this.meta.executor());
             final var executorName = executorOffline.getName() != null ? executorOffline.getName() : "Inconnu";
 
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .name((online ? "&a&l" : "&c&l") + name)
                     .lore(
                             "",
@@ -110,7 +108,7 @@ public final class WhitelistMenu extends PaginatedMenu {
                             "&a " + SQUARE + "&f Ajouté par: &b" + executorName,
                             "&a " + SQUARE + "&f Raison: &7" + this.meta.source(),
                             "")
-                    .skullOwner(name)
+                    .skullOwner(offlinePlayer)
                     .amount(this.meta.asOfflinePlayer().isOnline() ? 1 : 0)
                     .asItemStack();
         }
@@ -177,7 +175,7 @@ public final class WhitelistMenu extends PaginatedMenu {
                     .toList();
 
             if (offlineNames.isEmpty()) {
-                player.playSound(player.getLocation(), Sound.VILLAGER_NO, 1f, 1f);
+                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
                 return;
             }
 

@@ -6,11 +6,8 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientResourcePackStatus;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientResourcePackStatus.Result;
 import dev.kurai.uhc.module.component.ModuleResourcePackComponent;
-import dev.kurai.uhc.module.component.ModuleResourcePackComponent.ResourcePack;
 import dev.kurai.uhc.module.service.ModuleService;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.server.v1_8_R3.MinecraftServer;
-import net.minecraft.server.v1_8_R3.PacketPlayOutResourcePackSend;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,7 +16,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.Plugin;
 
 import static dev.kurai.uhc.util.CC.prefix;
-import static dev.kurai.uhc.util.packet.PacketWrapper.createPacketWrapper;
+import static net.kyori.adventure.text.Component.text;
 
 @RequiredArgsConstructor
 public final class ResourcePackListener extends PacketListenerAbstract implements Listener {
@@ -37,11 +34,7 @@ public final class ResourcePackListener extends PacketListenerAbstract implement
                                     .getCurrentModule()
                                     .getComponent(ModuleResourcePackComponent.class);
                             if (component != null) {
-                                final Player player = event.getPlayer();
-                                for (final ResourcePack pack : component.packs()) {
-                                    createPacketWrapper(new PacketPlayOutResourcePackSend(pack.url(), pack.hash()))
-                                            .send(player);
-                                }
+                                event.getPlayer().sendResourcePacks(component.request());
                             }
                         },
                         20L);
@@ -63,9 +56,11 @@ public final class ResourcePackListener extends PacketListenerAbstract implement
                     || result == Result.FAILED_DOWNLOAD
                     || result == Result.FAILED_RELOAD
                     || result == Result.INVALID_URL) {
-                MinecraftServer.getServer()
-                        .postToMainThread(() -> player.kickPlayer(
-                                "Le pack étant obligatoire, vous avez été expulsé de la partie pour l'avoir refusé."));
+                Bukkit.getScheduler()
+                        .runTask(
+                                this.plugin,
+                                () -> player.kick(text(
+                                        "Le pack étant obligatoire, vous avez été expulsé de la partie pour l'avoir refusé.")));
             }
         }
     }

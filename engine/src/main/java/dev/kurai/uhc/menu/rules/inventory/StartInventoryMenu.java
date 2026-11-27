@@ -14,7 +14,6 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -28,7 +27,7 @@ import static dev.kurai.uhc.util.CC.colorize;
 @NullMarked
 public final class StartInventoryMenu extends Menu {
 
-    private static final Button GLASS = new GlassButton(DyeColor.GRAY.getData());
+    private static final Button GLASS = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 
     private final UltraHardcoreAPI ultraHardcore;
 
@@ -106,8 +105,6 @@ public final class StartInventoryMenu extends Menu {
             return new ItemBuilder(this.armorType)
                     .name("&c&l" + this.armorName)
                     .lore("", "&7Aucune pièce d'armure", "&7configurée pour ce slot.", "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }
@@ -202,7 +199,7 @@ public final class StartInventoryMenu extends Menu {
             click.getMenu().update();
 
             final var player = click.getMenu().getPlayer();
-            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0f, 1.0f);
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
             player.sendMessage(
                     colorize("&7&l" + BAR + "&f Vous avez&c réinitialisé&f l'&ainventaire&f de&a départ&f."));
         }

@@ -63,7 +63,6 @@ import dev.kurai.uhc.world.WorldService;
 import dev.kurai.uhc.world.WorldServiceImpl;
 import lombok.Getter;
 import net.j4c0b3y.api.menu.MenuHandler;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Bukkit;
@@ -80,7 +79,6 @@ import static org.bukkit.Material.*;
 @Getter
 public final class UltraHardcoreEngine extends UltraHardcoreAPI {
 
-    private BukkitAudiences bukkitAudiences;
     private ActionbarService actionbarService;
     private CommandRegistrar commandRegistrar;
     private EffectService effectService;
@@ -115,10 +113,6 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
 
     @Override
     public void onDisable() {
-        if (this.bukkitAudiences != null) {
-            this.bukkitAudiences.close();
-        }
-
         destroy(this);
     }
 
@@ -127,7 +121,6 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.spawnLocation = Location.deserialize(
                 this.plugin.getConfig().getConfigurationSection("spawn").getValues(false));
 
-        this.bukkitAudiences = BukkitAudiences.create(this.plugin);
         new MenuHandler((JavaPlugin) this.plugin);
         this.commandRegistrar = new CommandRegistrarImpl(this);
         this.eventService = new EventServiceImpl(this.plugin);
@@ -139,7 +132,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
 
         this.actionbarService = ActionbarService.actionbarService(
                 this.plugin,
-                player -> this.bukkitAudiences.player(player),
+                player -> player,
                 JoinConfiguration.builder()
                         .prefix(text("»", DARK_GRAY).appendSpace())
                         .separator(
@@ -170,7 +163,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                         this.profileService,
                         this.gameService().hostService()),
                 new HelpOpCommand(this),
-                new HostCommand(this.bukkitAudiences, this),
+                new HostCommand(this),
                 new ModerationCommands(this),
                 new ModuleCommands(this),
                 new PlayerCommands(this),
@@ -185,7 +178,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
                 .registerArgumentResolver(
-                        AbstractTimer.class, new TimerArgumentResolver(this.bukkitAudiences, timerService));
+                        AbstractTimer.class, new TimerArgumentResolver(timerService));
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
                 .registerArgumentResolver(RoleMeta.class, new RoleDataArgumentResolver(this.moduleService));
@@ -229,7 +222,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         timerService.registerTimers(
                 new InvincibilityTimer(this),
                 new PvPTimer(this),
-                new BorderTimer(this.worldService, this.bukkitAudiences));
+                new BorderTimer(this.worldService));
 
         Bukkit.getScheduler().runTaskTimer(this.plugin, new EffectValidatorTask(this.profileService), 0, 5);
 

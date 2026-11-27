@@ -31,9 +31,6 @@ public final class PowerServiceImpl implements PowerService {
                     .lore(lore)
                     .asItemStack();
         });
-        this.registerDecorator((player, power, stack) -> new ItemBuilder(stack)
-                .lunarTag("glint", power.provideGlint(player))
-                .asItemStack());
     }
 
     @Override

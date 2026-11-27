@@ -9,10 +9,10 @@ import net.j4c0b3y.api.menu.Menu;
 import net.j4c0b3y.api.menu.MenuSize;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Map;
@@ -41,7 +41,7 @@ public final class EnchantmentLimitViewMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.PURPLE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.PURPLE_STAINED_GLASS_PANE)));
         this.apply(new BackTemplate(this.getPreviousMenu()));
 
         final var enchantments = Enchantment.values();

@@ -14,12 +14,9 @@ import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import org.bukkit.Bukkit;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import static org.bukkit.DyeColor.*;
 
 public final class SlotsConfigurationMenu extends Menu {
 
@@ -33,30 +30,29 @@ public final class SlotsConfigurationMenu extends Menu {
     @Override
     public void setup(final BackgroundLayer background, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
-        this.apply(new BorderTemplate(LIME.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.LIME_STAINED_GLASS_PANE)));
 
-        front.set(10, new ValueModifierButton(this.slotProvider, RED, -5));
-        front.set(11, new ValueModifierButton(this.slotProvider, ORANGE, -3));
-        front.set(12, new ValueModifierButton(this.slotProvider, YELLOW, -1));
+        front.set(10, new ValueModifierButton(this.slotProvider, Material.RED_BANNER, -5));
+        front.set(11, new ValueModifierButton(this.slotProvider, Material.ORANGE_BANNER, -3));
+        front.set(12, new ValueModifierButton(this.slotProvider, Material.YELLOW_BANNER, -1));
         front.set(13, new ValueButton(this.slotProvider));
-        front.set(14, new ValueModifierButton(this.slotProvider, LIGHT_BLUE, 1));
-        front.set(15, new ValueModifierButton(this.slotProvider, LIME, 3));
-        front.set(16, new ValueModifierButton(this.slotProvider, GREEN, 5));
+        front.set(14, new ValueModifierButton(this.slotProvider, Material.LIGHT_BLUE_BANNER, 1));
+        front.set(15, new ValueModifierButton(this.slotProvider, Material.LIME_BANNER, 3));
+        front.set(16, new ValueModifierButton(this.slotProvider, Material.GREEN_BANNER, 5));
     }
 
     @RequiredArgsConstructor
     private static final class ValueModifierButton extends Button {
 
         private final MutableSlotProvider slotProvider;
-        private final DyeColor color;
+        private final Material banner;
         private final int modifier;
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.BANNER)
-                    .data(this.color.getDyeData())
+            return new ItemBuilder(this.banner)
                     .name(this.modifier > 0 ? "&a+" + this.modifier : "&c" + this.modifier)
-                    .amount(this.modifier)
+                    .amount(Math.abs(this.modifier))
                     .asItemStack();
         }
 
@@ -77,13 +73,10 @@ public final class SlotsConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            return new ItemBuilder(Material.SKULL_ITEM)
-                    .data(3)
+            return new ItemBuilder(Material.PLAYER_HEAD)
                     .amount(this.slotProvider.slots())
                     .name("&a&lSlots")
                     .lore("", "&7" + CC.BAR + "&f Slots: &a" + this.slotProvider.slots(), "")
-                    .lunarTag("unclickable", true)
-                    .lunarTag("hideSlotHighlight", true)
                     .asItemStack();
         }
     }

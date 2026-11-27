@@ -3,7 +3,6 @@ package dev.kurai.uhc.command;
 import com.google.common.collect.Lists;
 import dev.kurai.uhc.command.annotation.CommandMeta;
 import dev.kurai.uhc.command.argument.data.ArgumentData;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 
@@ -19,8 +18,6 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class UltraHardcoreOrphanCommand extends Command {
 
-    private final BukkitAudiences bukkitAudiences;
-
     private final CommandRegistrar commandRegistrar;
 
     private final CommandMeta commandMeta;
@@ -32,13 +29,11 @@ public final class UltraHardcoreOrphanCommand extends Command {
 
     public UltraHardcoreOrphanCommand(
             final CommandMeta meta,
-            final BukkitAudiences bukkitAudiences,
             final CommandRegistrar commandRegistrar,
             final Object object,
             final Method method,
             final List<ArgumentData> arguments) {
         super(meta.name(), meta.description(), "/" + meta.name(), Arrays.asList(meta.aliases()));
-        this.bukkitAudiences = bukkitAudiences;
 
         this.commandRegistrar = commandRegistrar;
 
@@ -52,9 +47,8 @@ public final class UltraHardcoreOrphanCommand extends Command {
 
     @Override
     public boolean execute(final CommandSender sender, final String commandLabel, final String[] args) {
-        final var audience = this.bukkitAudiences.sender(sender);
         if (!this.method.getParameterTypes()[0].isInstance(sender)) {
-            audience.sendMessage(text().append(prefix())
+            sender.sendMessage(text().append(prefix())
                     .appendSpace()
                     .append(text("Seul un joueur peut effectuer cette action.", RED))
                     .build());
@@ -91,7 +85,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
 
         final var usage = this.commandRegistrar.getUsageProvider().getUsage(this.commandMeta.name(), this.arguments);
         if (args.length < minArgs) {
-            audience.sendMessage(usage);
+            sender.sendMessage(usage);
             return false;
         }
 
@@ -106,7 +100,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
                         : this.arguments.get(i - 1).defaultValue();
                 final var resolved = registrar.resolveArgument(this.method.getParameterTypes()[i], sender, rawArg);
                 if (resolved == null) {
-                    audience.sendMessage(usage);
+                    sender.sendMessage(usage);
                     return false;
                 }
                 resolvedArguments.add(resolved);
@@ -122,7 +116,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
                 if (i < arrayParamIndex) {
                     final var resolved = registrar.resolveArgument(type, sender, args[i - 1]);
                     if (resolved == null) {
-                        audience.sendMessage(usage);
+                        sender.sendMessage(usage);
                         return false;
                     }
 
@@ -138,7 +132,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
                         final var resolved = registrar.resolveArgument(
                                 componentType, sender, useDefault ? arrayDefault : args[prefixCount + j]);
                         if (resolved == null) {
-                            audience.sendMessage(usage);
+                            sender.sendMessage(usage);
                             return false;
                         }
                         Array.set(array, j, resolved);
@@ -149,7 +143,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
                     final int argIndex = args.length - (this.method.getParameters().length - i);
                     final var resolved = registrar.resolveArgument(type, sender, args[argIndex]);
                     if (resolved == null) {
-                        audience.sendMessage(usage);
+                        sender.sendMessage(usage);
                         return false;
                     }
                     resolvedArguments.add(resolved);
@@ -160,7 +154,7 @@ public final class UltraHardcoreOrphanCommand extends Command {
         try {
             this.method.invoke(this.object, resolvedArguments.toArray(new Object[0]));
         } catch (final IllegalAccessException | InvocationTargetException e) {
-            audience.sendMessage(text().append(prefix())
+            sender.sendMessage(text().append(prefix())
                     .append(text("Une erreur est survenue lors de l'exécution de cette commande.", RED))
                     .build());
             org.bukkit.Bukkit.getLogger()

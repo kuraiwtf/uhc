@@ -23,7 +23,7 @@ public final class Color {
     public static final Color GOLD =
             new Color("Orange", ChatColor.GOLD, DyeColor.ORANGE, NamedTextColor.GOLD, 255, 170, 0);
     public static final Color GRAY =
-            new Color("Gris", ChatColor.GRAY, DyeColor.SILVER, NamedTextColor.GRAY, 170, 170, 170);
+            new Color("Gris", ChatColor.GRAY, DyeColor.LIGHT_GRAY, NamedTextColor.GRAY, 170, 170, 170);
     public static final Color DARK_GRAY =
             new Color("Gris Foncé", ChatColor.DARK_GRAY, DyeColor.GRAY, NamedTextColor.DARK_GRAY, 85, 85, 85);
     public static final Color BLUE = new Color("Bleu", ChatColor.BLUE, DyeColor.BLUE, NamedTextColor.BLUE, 85, 85, 255);

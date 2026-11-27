@@ -12,7 +12,6 @@ import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
 import org.bukkit.ChatColor;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -33,7 +32,7 @@ public final class ColorMenu extends Menu {
 
     @Override
     public void setup(final BackgroundLayer backgroundLayer, final ForegroundLayer front) {
-        this.apply(new BorderTemplate(DyeColor.ORANGE.getData()));
+        this.apply(new BorderTemplate(new ItemStack(Material.ORANGE_STAINED_GLASS_PANE)));
 
         front.set(11, new ColorButton(this.nicknameHolder, this.players, Color.WHITE));
         front.set(12, new ColorButton(this.nicknameHolder, this.players, Color.GREEN));
@@ -68,8 +67,7 @@ public final class ColorMenu extends Menu {
             }
 
             final ChatColor chatColor = this.color.asBukkitColor();
-            return new ItemBuilder(Material.INK_SACK)
-                    .data(this.color.asDyeColor().getDyeData())
+            return new ItemBuilder(Material.valueOf(this.color.asDyeColor().name() + "_DYE"))
                     .name(chatColor + "&l" + this.color.name())
                     .lore(
                             "",
@@ -89,7 +87,7 @@ public final class ColorMenu extends Menu {
 
             final Menu menu = click.getMenu();
             final Player clicker = menu.getPlayer();
-            clicker.playSound(clicker.getLocation(), Sound.ORB_PICKUP, 1, 2);
+            clicker.playSound(clicker.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1, 2);
             menu.close();
         }
     }
