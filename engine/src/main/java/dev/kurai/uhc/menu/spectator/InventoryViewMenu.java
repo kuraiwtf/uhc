@@ -6,6 +6,7 @@ import dev.kurai.uhc.menu.button.ItemButton;
 import dev.kurai.uhc.module.power.AbstractPower;
 import dev.kurai.uhc.module.power.restriction.PowerRestriction;
 import dev.kurai.uhc.profile.Profile;
+import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import net.j4c0b3y.api.menu.Menu;
 import net.j4c0b3y.api.menu.MenuSize;
@@ -13,6 +14,7 @@ import net.j4c0b3y.api.menu.annotation.AutoUpdate;
 import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -167,25 +169,25 @@ public final class InventoryViewMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
-            final var lines = Lists.<String>newArrayList();
-            lines.add("");
+            final var lines = Lists.<Component>newArrayList();
+            lines.add(Component.empty());
             final var effects = this.target.getActivePotionEffects();
             if (effects.isEmpty()) {
-                lines.add("&8 " + SQUARE + "&r Aucun effet");
+                lines.add(CC.legacy("&8 " + SQUARE + "&r Aucun effet"));
             } else {
                 for (final PotionEffect effect : effects) {
-                    lines.add("&8 "
-                            + SQUARE
-                            + "&r "
-                            + effect.getType().getName()
-                            + ": &d"
-                            + (effect.getAmplifier() + 1)
-                            + "&8 (&d"
-                            + (effect.getDuration() / 20)
-                            + "s&8)");
+                    lines.add(CC.legacy(
+                            "&8 "
+                                    + SQUARE
+                                    + "&r %s: &d"
+                                    + (effect.getAmplifier() + 1)
+                                    + "&8 (&d"
+                                    + (effect.getDuration() / 20)
+                                    + "s&8)",
+                            Component.translatable(effect.getType())));
                 }
             }
-            lines.add("");
+            lines.add(Component.empty());
 
             return new ItemBuilder(Material.SPLASH_POTION)
                     .editMeta(PotionMeta.class, meta -> meta.setBasePotionType(PotionType.STRONG_HEALING))

@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
@@ -21,11 +20,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection;
 
 public final class ItemBuilder {
 
-    private static final LegacyComponentSerializer SERIALIZER = legacySection();
     private static final Style DEFAULT_STYLE =
             Style.style(NamedTextColor.WHITE, TextDecoration.ITALIC.withState(false));
 
@@ -94,7 +91,7 @@ public final class ItemBuilder {
     }
 
     public ItemBuilder name(final String displayName) {
-        return this.name(SERIALIZER.deserialize(CC.colorize(displayName)));
+        return this.name(CC.legacy(displayName));
     }
 
     public ItemBuilder name(final Component component) {
@@ -114,7 +111,7 @@ public final class ItemBuilder {
                     .replace("<nl>", "%newline%")
                     .replace("<line>", "%newline%")
                     .split("%newline%")) {
-                lore.add(SERIALIZER.deserialize(CC.colorize(str)));
+                lore.add(CC.legacy(str));
             }
         }
 

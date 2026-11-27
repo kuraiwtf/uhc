@@ -36,7 +36,7 @@ public final class PaginationTemplate implements Template {
         public ItemStack getIcon() {
             return (!this.menu.hasPreviousPage()
                     ? new ItemStack(Material.AIR)
-                    : new ItemBuilder(Material.ARROW)
+                    : new ItemBuilder(Material.LIGHT_GRAY_DYE)
                             .name("&8» &rPage &cprécédente &8(&c"
                                     + (this.menu.getPage() - 1)
                                     + "&4/&c"
@@ -67,7 +67,7 @@ public final class PaginationTemplate implements Template {
         public ItemStack getIcon() {
             return (!this.menu.hasNextPage()
                     ? new ItemStack(Material.AIR)
-                    : new ItemBuilder(Material.ARROW)
+                    : new ItemBuilder(Material.LIME_DYE)
                             .name("&8» &rPage &asuivante &8(&a"
                                     + (this.menu.getPage() + 1)
                                     + "&2/&a"

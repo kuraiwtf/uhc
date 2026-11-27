@@ -4,13 +4,16 @@ import dev.kurai.uhc.game.enchantment.EnchantmentLimitService;
 import dev.kurai.uhc.game.enchantment.EnchantmentLimitType;
 import dev.kurai.uhc.menu.template.BackTemplate;
 import dev.kurai.uhc.menu.template.BorderTemplate;
+import dev.kurai.uhc.menu.template.PaginationTemplate;
+import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
-import net.j4c0b3y.api.menu.Menu;
 import net.j4c0b3y.api.menu.MenuSize;
 import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
+import net.j4c0b3y.api.menu.pagination.PaginatedMenu;
+import net.j4c0b3y.api.menu.pagination.PaginationSlot;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -19,7 +22,9 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.OptionalInt;
 import java.util.UUID;
 
@@ -27,37 +32,8 @@ import static dev.kurai.uhc.util.CC.BAR;
 import static dev.kurai.uhc.util.CC.SQUARE;
 
 @NullMarked
-public final class EnchantmentLimitListMenu extends Menu {
+public final class EnchantmentLimitListMenu extends PaginatedMenu {
 
-    public static final Map<String, String> NAMES = Map.ofEntries(
-            Map.entry("PROTECTION_ENVIRONMENTAL", "Protection"),
-            Map.entry("PROTECTION_FIRE", "Protection contre le feu"),
-            Map.entry("PROTECTION_FALL", "Chute amortie"),
-            Map.entry("PROTECTION_EXPLOSIONS", "Protection contre les explosions"),
-            Map.entry("PROTECTION_PROJECTILE", "Protection contre les projectiles"),
-            Map.entry("OXYGEN", "Apnée"),
-            Map.entry("WATER_WORKER", "Affinité aquatique"),
-            Map.entry("THORNS", "Épines"),
-            Map.entry("DEPTH_STRIDER", "Agilité aquatique"),
-            Map.entry("DAMAGE_ALL", "Tranchant"),
-            Map.entry("DAMAGE_UNDEAD", "Châtiment"),
-            Map.entry("DAMAGE_ARTHROPODS", "Fléau des arthropodes"),
-            Map.entry("KNOCKBACK", "Recul"),
-            Map.entry("FIRE_ASPECT", "Aura de feu"),
-            Map.entry("LOOT_BONUS_MOBS", "Butin"),
-            Map.entry("DIG_SPEED", "Efficacité"),
-            Map.entry("SILK_TOUCH", "Toucher de soie"),
-            Map.entry("DURABILITY", "Solidité"),
-            Map.entry("LOOT_BONUS_BLOCKS", "Fortune"),
-            Map.entry("ARROW_DAMAGE", "Puissance"),
-            Map.entry("ARROW_KNOCKBACK", "Frappe"),
-            Map.entry("ARROW_FIRE", "Flamme"),
-            Map.entry("ARROW_INFINITE", "Infinité"),
-            Map.entry("LUCK", "Chance de la mer"),
-            Map.entry("LURE", "Appât"));
-    private static final int[] SLOTS = {
-        10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43
-    };
     private final EnchantmentLimitService limitService;
     private final EnchantmentLimitType type;
     private final @Nullable UUID target;
@@ -73,15 +49,27 @@ public final class EnchantmentLimitListMenu extends Menu {
         this.target = target;
     }
 
+    public static List<Enchantment> sortedEnchantments() {
+        return Arrays.stream(Enchantment.values())
+                .sorted(Comparator.comparing(enchantment -> enchantment.getKey().getKey()))
+                .toList();
+    }
+
+    @Override
+    public List<Button> getEntries() {
+        return sortedEnchantments().stream()
+                .map(EnchantmentButton::new)
+                .map(Button.class::cast)
+                .toList();
+    }
+
     @Override
     public void setup(final BackgroundLayer back, final ForegroundLayer front) {
         this.apply(new BackTemplate(this.getPreviousMenu()));
         this.apply(new BorderTemplate(new ItemStack(Material.PURPLE_STAINED_GLASS_PANE)));
+        this.apply(new PaginationTemplate());
 
-        final var enchantments = Enchantment.values();
-        for (int i = 0; i < enchantments.length && i < SLOTS.length; i++) {
-            front.set(SLOTS[i], new EnchantmentButton(enchantments[i]));
-        }
+        front.center(new PaginationSlot(this));
     }
 
     private OptionalInt limit(final Enchantment enchantment) {
@@ -123,7 +111,7 @@ public final class EnchantmentLimitListMenu extends Menu {
                     : limit.getAsInt() == 0 ? "&cInterdit" : color + limit.getAsInt();
 
             return new ItemBuilder(limit.isPresent() ? Material.ENCHANTED_BOOK : Material.BOOK)
-                    .name(color + "&l" + NAMES.getOrDefault(this.enchantment.getName(), this.enchantment.getName()))
+                    .name(CC.legacy(color + "&l%s", this.enchantment.description()))
                     .lore(
                             "",
                             color + " " + SQUARE + "&f Limite: " + value,

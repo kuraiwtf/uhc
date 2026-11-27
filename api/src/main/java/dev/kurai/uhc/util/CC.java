@@ -1,9 +1,12 @@
 package dev.kurai.uhc.util;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.jetbrains.annotations.Contract;
@@ -83,6 +86,19 @@ public final class CC {
     public static final String MISSING_PERMISSION = prefix("&cVous n'avez pas la permission d'effectuer cette action.");
 
     private CC() {}
+
+    public static Component legacy(final String text) {
+        return LegacyComponentSerializer.legacySection().deserialize(colorize(text));
+    }
+
+    public static Component legacy(final String text, final ComponentLike placeholder) {
+        return legacy(text)
+                .replaceText(TextReplacementConfig.builder()
+                        .matchLiteral("%s")
+                        .once()
+                        .replacement(placeholder)
+                        .build());
+    }
 
     public static TextComponent.Builder prefix() {
         return text().append(text("UHC", YELLOW, BOLD))

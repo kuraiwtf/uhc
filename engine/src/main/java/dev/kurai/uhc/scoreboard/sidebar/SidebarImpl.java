@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.score.ScoreFormat;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisplayScoreboard;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerResetScore;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateScore;
 import com.google.common.base.Preconditions;
@@ -73,13 +74,7 @@ public final class SidebarImpl implements Sidebar {
             return;
         }
 
-        this.writePacket(new WrapperPlayServerUpdateScore(
-                entryName(score),
-                WrapperPlayServerUpdateScore.Action.REMOVE_ITEM,
-                OBJECTIVE_NAME,
-                score,
-                null,
-                null));
+        this.writePacket(new WrapperPlayServerResetScore(entryName(score), OBJECTIVE_NAME));
         this.entries.remove(score);
     }
 

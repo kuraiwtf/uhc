@@ -27,7 +27,7 @@ public final class BackTemplate implements Template {
         foreground.set(background.getMenu().getTotalSlots() - 5, new Button() {
             @Override
             public ItemStack getIcon() {
-                return new ItemBuilder(Material.PLAYER_HEAD)
+                return new ItemBuilder(Material.ARROW)
                         .name("&cRevenir en arrière")
                         .asItemStack();
             }

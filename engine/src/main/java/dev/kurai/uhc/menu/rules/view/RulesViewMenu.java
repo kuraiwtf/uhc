@@ -13,6 +13,7 @@ import dev.kurai.uhc.menu.scenario.ScenarioViewMenu;
 import dev.kurai.uhc.menu.template.BackTemplate;
 import dev.kurai.uhc.menu.template.ModernBorderTemplate;
 import dev.kurai.uhc.timer.AbstractTimer;
+import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import dev.kurai.uhc.util.TimeUtil;
 import net.j4c0b3y.api.menu.Menu;
@@ -21,6 +22,7 @@ import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
 import net.j4c0b3y.api.menu.layer.impl.BackgroundLayer;
 import net.j4c0b3y.api.menu.layer.impl.ForegroundLayer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -48,38 +50,25 @@ public final class RulesViewMenu extends Menu {
         this.ultraHardcore = ultraHardcore;
     }
 
-    private static List<String> detailLore(
-            final String header, final List<String> entries, final String emptyLine, final String... hint) {
-        final var lore = new ArrayList<String>();
-        lore.add("");
-        lore.add(header);
+    private static List<Component> detailLore(
+            final String header, final List<Component> entries, final String emptyLine, final String... hint) {
+        final var lore = new ArrayList<Component>();
+        lore.add(Component.empty());
+        lore.add(CC.legacy(header));
 
         if (entries.isEmpty()) {
-            lore.add(emptyLine);
+            lore.add(CC.legacy(emptyLine));
         } else if (entries.size() > MAX_ENTRIES) {
             lore.addAll(entries.subList(0, MAX_ENTRIES - 1));
-            lore.add("&7   +" + (entries.size() - (MAX_ENTRIES - 1)) + " autres");
+            lore.add(CC.legacy("&7   +" + (entries.size() - (MAX_ENTRIES - 1)) + " autres"));
         } else {
             lore.addAll(entries);
         }
 
-        lore.add("");
-        lore.addAll(Arrays.asList(hint));
-        lore.add("");
+        lore.add(Component.empty());
+        Arrays.stream(hint).map(CC::legacy).forEach(lore::add);
+        lore.add(Component.empty());
         return lore;
-    }
-
-    private static String itemName(final ItemStack item) {
-        final var meta = item.getItemMeta();
-        final String name = meta != null && meta.hasDisplayName() ? meta.getDisplayName() : prettify(item.getType());
-        return item.getAmount() > 1 ? name + " &7x" + item.getAmount() : name;
-    }
-
-    private static String prettify(final Material material) {
-        return Arrays.stream(material.name().toLowerCase(Locale.ROOT).split("_"))
-                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
-                .reduce((left, right) -> left + " " + right)
-                .orElse(material.name());
     }
 
     private static String strategyLabel(final DisconnectService.Strategy strategy) {
@@ -109,6 +98,7 @@ public final class RulesViewMenu extends Menu {
                                         gameService.ruleService().gameRules().stream()
                                                 .filter(rule -> !rule.state())
                                                 .map(rule -> "&c " + SQUARE + "&f " + rule.getName())
+                                                .map(CC::legacy)
                                                 .toList(),
                                         "&a " + SQUARE + "&f Toutes activées",
                                         "&7" + BAR + "&r Clic pour voir",
@@ -126,6 +116,7 @@ public final class RulesViewMenu extends Menu {
                                         gameService.recipeService().recipes().stream()
                                                 .filter(recipe -> recipe.isEnabled())
                                                 .map(recipe -> "&6 " + SQUARE + "&f " + recipe.getName())
+                                                .map(CC::legacy)
                                                 .toList(),
                                         "&c " + SQUARE + "&f Aucune",
                                         "&7" + BAR + "&r Clic pour voir",
@@ -146,6 +137,7 @@ public final class RulesViewMenu extends Menu {
                                         "&fActivés:",
                                         enabledScenarios.stream()
                                                 .map(name -> "&e " + SQUARE + "&f " + name)
+                                                .map(CC::legacy)
                                                 .toList(),
                                         "&c " + SQUARE + "&f Aucun",
                                         "&7" + BAR + "&f Clic pour voir les",
@@ -171,6 +163,7 @@ public final class RulesViewMenu extends Menu {
                                                         + ": &a"
                                                         + modifier.getDropRate()
                                                         + "%")
+                                                .map(CC::legacy)
                                                 .toList(),
                                         "&7 " + SQUARE + "&f Aucun",
                                         "&7" + BAR + "&f Clic pour voir les",
@@ -209,23 +202,23 @@ public final class RulesViewMenu extends Menu {
         front.set(31, new ItemButton(this.disconnectIcon(gameService.disconnectService())));
     }
 
-    private List<String> startInventoryEntries() {
+    private List<Component> startInventoryEntries() {
         final var content = InventoryConfiguration.INVENTORY_CONTENT_OPTION.getValue();
         final var armor = InventoryConfiguration.INVENTORY_ARMOR_OPTION.getValue();
 
         return Stream.concat(Arrays.stream(content), Arrays.stream(armor))
                 .filter(item -> item != null && item.getType() != Material.AIR)
-                .map(item -> "&6 " + SQUARE + "&f " + itemName(item))
+                .map(item -> CC.legacy(
+                        "&6 " + SQUARE + "&f %s" + (item.getAmount() > 1 ? " &7x" + item.getAmount() : ""),
+                        item.effectiveName()))
                 .toList();
     }
 
-    private List<String> enchantmentLimitEntries() {
+    private List<Component> enchantmentLimitEntries() {
         final var limitService = this.ultraHardcore.gameService().enchantmentLimitService();
-        final var entries = new ArrayList<String>();
+        final var entries = new ArrayList<Component>();
 
-        for (final Enchantment enchantment : Enchantment.values()) {
-            final String name =
-                    EnchantmentLimitListMenu.NAMES.getOrDefault(enchantment.getName(), enchantment.getName());
+        for (final Enchantment enchantment : EnchantmentLimitListMenu.sortedEnchantments()) {
 
             for (final EnchantmentLimitType type : EnchantmentLimitType.values()) {
                 final var limit = limitService.limit(type, enchantment);
@@ -238,14 +231,15 @@ public final class RulesViewMenu extends Menu {
                         : " (" + type.alias().substring(0, 1).toUpperCase(Locale.ROOT)
                                 + type.alias().substring(1)
                                 + ")";
-                entries.add(type.color()
-                        + " "
-                        + SQUARE
-                        + "&f "
-                        + name
-                        + typeSuffix
-                        + ": "
-                        + (limit.getAsInt() == 0 ? "&cInterdit" : "&e" + limit.getAsInt()));
+                entries.add(CC.legacy(
+                        type.color()
+                                + " "
+                                + SQUARE
+                                + "&f %s"
+                                + typeSuffix
+                                + ": "
+                                + (limit.getAsInt() == 0 ? "&cInterdit" : "&e" + limit.getAsInt()),
+                        enchantment.description()));
             }
         }
 

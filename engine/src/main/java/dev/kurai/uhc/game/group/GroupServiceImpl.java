@@ -1,18 +1,23 @@
 package dev.kurai.uhc.game.group;
 
 import dev.kurai.uhc.util.CC;
-import dev.kurai.uhc.util.Title;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import static net.kyori.adventure.text.Component.empty;
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.format.NamedTextColor.DARK_RED;
+import static net.kyori.adventure.text.format.NamedTextColor.RED;
 
 @Getter
 @Setter
@@ -69,14 +74,13 @@ public final class GroupServiceImpl implements GroupService {
 
     @Override
     public void alertGroups() {
-        for (final Player player : Bukkit.getOnlinePlayers()) {
-            Title.sendTitle(
-                    player,
-                    0,
-                    3 * 20,
-                    0,
-                    "§4" + CC.DANGER + " §cGroupes de " + this.provider.groups() + " §4" + CC.DANGER,
-                    "");
-        }
+        Bukkit.getServer()
+                .showTitle(Title.title(
+                        text().append(text(CC.DANGER + " ", DARK_RED))
+                                .append(text("Groupes de " + this.provider.groups() + " ", RED))
+                                .append(text(CC.DANGER, DARK_RED))
+                                .build(),
+                        empty(),
+                        Title.Times.times(Duration.ZERO, Duration.ofSeconds(3), Duration.ZERO)));
     }
 }
