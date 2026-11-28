@@ -9,6 +9,7 @@ import dev.kurai.uhc.game.scenario.ScenarioCategory;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,6 +23,7 @@ import java.util.List;
 public final class TimberScenario extends AbstractScenario implements Listener {
 
     private static final int MAX_LOGS = 300;
+    private static final double PROTECTED_RADIUS = 300;
 
     public TimberScenario(final UltraHardcoreAPI ultraHardcore) {
         super("timber", "Timber", ultraHardcore, ScenarioCategory.MINING);
@@ -47,7 +49,7 @@ public final class TimberScenario extends AbstractScenario implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(final BlockBreakEvent event) {
         final var block = event.getBlock();
-        if (this.isNotLog(block.getType())) {
+        if (this.isNotLog(block.getType()) || this.isNearCenter(block)) {
             return;
         }
 
@@ -100,7 +102,14 @@ public final class TimberScenario extends AbstractScenario implements Listener {
     }
 
     private boolean isNotLog(final Material material) {
-        return !material.name().contains("LOG");
+        return !Tag.LOGS.isTagged(material);
+    }
+
+    private boolean isNearCenter(final Block block) {
+        final var center = block.getWorld().getWorldBorder().getCenter();
+        final double dx = block.getX() + 0.5 - center.getX();
+        final double dz = block.getZ() + 0.5 - center.getZ();
+        return dx * dx + dz * dz < PROTECTED_RADIUS * PROTECTED_RADIUS;
     }
 
     private static final class TimberTask extends BukkitRunnable {

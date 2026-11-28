@@ -5,6 +5,7 @@ import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,15 +20,10 @@ public final class HasteyBoysScenario extends AbstractScenario implements Listen
     private static final Collection<Material> TOOLS = Lists.newArrayList();
 
     static {
-        for (final var material : Material.values()) {
-            if (material.name().contains("PICKAXE")
-                    || material.name().contains("AXE")
-                    || material.name().contains("SPADE")
-                    || material.name().contains("HOE")) {
-                TOOLS.add(material);
-            }
-        }
-
+        TOOLS.addAll(Tag.ITEMS_PICKAXES.getValues());
+        TOOLS.addAll(Tag.ITEMS_AXES.getValues());
+        TOOLS.addAll(Tag.ITEMS_SHOVELS.getValues());
+        TOOLS.addAll(Tag.ITEMS_HOES.getValues());
         TOOLS.add(Material.SHEARS);
     }
 
@@ -48,7 +44,12 @@ public final class HasteyBoysScenario extends AbstractScenario implements Listen
 
     @EventHandler
     public void onPrepareItemCraft(final PrepareItemCraftEvent event) {
-        final var result = event.getRecipe().getResult();
+        final var recipe = event.getRecipe();
+        if (recipe == null) {
+            return;
+        }
+
+        final var result = recipe.getResult();
         if (!TOOLS.contains(result.getType())) {
             return;
         }
