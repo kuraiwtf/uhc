@@ -21,6 +21,7 @@ import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.SitUtil;
 import dev.kurai.uhc.util.SpectatorVisibility;
 import dev.kurai.uhc.util.TimeUtil;
+import io.papermc.paper.event.entity.EntityLungeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
@@ -28,12 +29,16 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -214,6 +219,50 @@ public final class PlayingListener implements Listener {
         final GameRuleService ruleService = this.ultraHardcore.gameService().ruleService();
         final Material bucket = event.getBucket();
         if (bucket == LAVA_BUCKET && !ruleService.isRuleEnabled("lava")) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onDisabledItemCraft(final PrepareItemCraftEvent event) {
+        if (this.isDisabledItem(event.getInventory().getResult())) {
+            event.getInventory().setResult(null);
+        }
+    }
+
+    @EventHandler
+    public void onDisabledItemSmith(final PrepareSmithingEvent event) {
+        if (this.isDisabledItem(event.getResult())) {
+            event.setResult(null);
+        }
+    }
+
+    @EventHandler
+    public void onDisabledItemInteract(final PlayerInteractEvent event) {
+        if (this.isDisabledItem(event.getItem())) {
+            event.setUseItemInHand(Event.Result.DENY);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDisabledItemShoot(final EntityShootBowEvent event) {
+        if (event.getEntity() instanceof Player && this.isDisabledItem(event.getBow())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDisabledItemAttack(final EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof final Player player
+                && this.isDisabledItem(player.getInventory().getItemInMainHand())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDisabledItemLunge(final EntityLungeEvent event) {
+        if (event.getEntity() instanceof final Player player
+                && this.isDisabledItem(player.getInventory().getItemInMainHand())) {
             event.setCancelled(true);
         }
     }
@@ -482,6 +531,18 @@ public final class PlayingListener implements Listener {
                                 Duration.ofSeconds(3L));
             }
         }
+    }
+
+    private boolean isDisabledItem(final ItemStack item) {
+        if (item == null) {
+            return false;
+        }
+
+        final GameRuleService ruleService = this.ultraHardcore.gameService().ruleService();
+        final Material type = item.getType();
+        return (type == CROSSBOW && !ruleService.isRuleEnabled("cross_bow"))
+                || (type == MACE && !ruleService.isRuleEnabled("mace"))
+                || (Tag.ITEMS_SPEARS.isTagged(type) && !ruleService.isRuleEnabled("spear"));
     }
 
     private int getMinedAmount(final ProfileMiningComponent component, final Material blockType) {
