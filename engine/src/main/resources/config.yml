@@ -7,3 +7,103 @@ spawn:
   pitch: 0.0
 
 authorization: ""
+
+world-generation:
+  biomes:
+    rings:
+      - biome: dark_forest
+        radius: 300
+      - biome: taiga
+        radius: 600
+    outer:
+      - forest
+      - birch_forest
+      - flower_forest
+      - pale_garden
+      - cherry_grove
+      - old_growth_birch_forest
+    outer-scale: 256
+  remove-water: true
+  caves:
+    style: legacy
+    rarity: 3
+    ravine-rarity: 50
+    lava-level: 10
+  features:
+    water-lake-chance: 4
+    water-springs: 50
+    lava-springs: 20
+  ores:
+    dirt:
+      block: dirt
+      veins: 10
+      size: 33
+      min-y: 0
+      max-y: 256
+    gravel:
+      block: gravel
+      veins: 8
+      size: 33
+      min-y: 0
+      max-y: 256
+    diorite:
+      block: diorite
+      veins: 10
+      size: 33
+      min-y: 0
+      max-y: 80
+    granite:
+      block: granite
+      veins: 10
+      size: 33
+      min-y: 0
+      max-y: 80
+    andesite:
+      block: andesite
+      veins: 10
+      size: 33
+      min-y: 0
+      max-y: 80
+    coal:
+      veins: 30
+      size: 17
+      min-y: 0
+      max-y: 128
+    iron:
+      veins: 30
+      size: 9
+      min-y: 0
+      max-y: 64
+    gold:
+      veins: 4
+      size: 9
+      min-y: 0
+      max-y: 32
+    redstone:
+      veins: 12
+      size: 8
+      min-y: 0
+      max-y: 16
+    diamond:
+      veins: 2
+      size: 8
+      min-y: 0
+      max-y: 16
+    lapis:
+      veins: 2
+      size: 7
+      min-y: 0
+      max-y: 32
+      distribution: triangular
+  roofed-forest:
+    remove-mushrooms: true
+    extra-trees: 16
+  structures:
+    - village_plains
+    - village_desert
+    - village_savanna
+    - village_snowy
+    - village_taiga
+    - mineshaft
+    - mineshaft_mesa
+    - stronghold

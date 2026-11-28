@@ -8,9 +8,12 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Objects;
 import java.util.Set;
 
 public final class WorldServiceImpl implements WorldService {
+
+    private static final String WORLD_NAME = "uhc_world";
 
     private final World world;
 
@@ -23,7 +26,13 @@ public final class WorldServiceImpl implements WorldService {
         this.plugin = plugin;
         this.profileService = profileService;
 
-        this.world = WorldCreator.name("uhc_world").createWorld();
+        final WorldGenerationSettings settings = WorldGenerationSettings.load(
+                Objects.requireNonNull(plugin.getConfig().getConfigurationSection("world-generation")));
+        plugin.getServer().getPluginManager().registerEvents(
+                new UltraHardcoreStructureListener(WORLD_NAME, settings.structures()), plugin);
+        this.world = WorldCreator.name(WORLD_NAME)
+                .generator(new UltraHardcoreChunkGenerator(settings))
+                .createWorld();
         this.world.setAutoSave(false);
         this.world.setGameRuleValue("doDaylightCycle", "false");
         this.world.setGameRuleValue("doWeatherCycle", "false");
