@@ -26,6 +26,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -33,6 +35,8 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDispenseEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
@@ -263,6 +267,60 @@ public final class PlayingListener implements Listener {
     public void onDisabledItemLunge(final EntityLungeEvent event) {
         if (event.getEntity() instanceof final Player player
                 && this.isDisabledItem(player.getInventory().getItemInMainHand())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLeavesPlace(final BlockPlaceEvent event) {
+        final var block = event.getBlockPlaced();
+        if (this.preventsLeavesWaterlog(block)
+                && block.getBlockData() instanceof final Waterlogged data
+                && data.isWaterlogged()) {
+            data.setWaterlogged(false);
+            block.setBlockData(data);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLeavesBucketEmpty(final PlayerBucketEmptyEvent event) {
+        if (!this.preventsLeavesWaterlog(event.getBlock())) {
+            return;
+        }
+
+        event.setCancelled(true);
+
+        final var clicked = event.getBlockClicked();
+        if (!clicked.equals(event.getBlock()) || clicked.getWorld().getEnvironment() == World.Environment.NETHER) {
+            return;
+        }
+
+        final var target = clicked.getRelative(event.getBlockFace());
+        if (!target.isEmpty() && target.getType() != Material.WATER && !target.isReplaceable()) {
+            return;
+        }
+
+        if (!target.isEmpty() && target.getType() != Material.WATER) {
+            target.breakNaturally();
+        }
+
+        target.setType(Material.WATER);
+        target.getWorld().playSound(target.getLocation(), Sound.ITEM_BUCKET_EMPTY, 1f, 1f);
+
+        final var player = event.getPlayer();
+        if (player.getGameMode() != GameMode.CREATIVE) {
+            player.getInventory().setItem(event.getHand(), event.getItemStack());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLeavesDispense(final BlockDispenseEvent event) {
+        if (event.getItem().getType() != Material.WATER_BUCKET
+                || !(event.getBlock().getBlockData() instanceof final Directional directional)) {
+            return;
+        }
+
+        if (this.preventsLeavesWaterlog(event.getBlock().getRelative(directional.getFacing()))) {
             event.setCancelled(true);
         }
     }
@@ -531,6 +589,11 @@ public final class PlayingListener implements Listener {
                                 Duration.ofSeconds(3L));
             }
         }
+    }
+
+    private boolean preventsLeavesWaterlog(final Block block) {
+        return Tag.LEAVES.isTagged(block.getType())
+                && !this.ultraHardcore.gameService().ruleService().isRuleEnabled("leaves_waterlog");
     }
 
     private boolean isDisabledItem(final ItemStack item) {

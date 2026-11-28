@@ -26,6 +26,11 @@ public final class GameRuleServiceImpl implements GameRuleService {
         this.addRule(new GameRule("cross_bow", "Crossbow", ChatColor.GOLD, ItemStack.of(Material.CROSSBOW)));
         this.addRule(new GameRule("spear", "Lance", ChatColor.WHITE, ItemStack.of(Material.IRON_SPEAR)));
         this.addRule(new GameRule("mace", "Masse", ChatColor.LIGHT_PURPLE, ItemStack.of(Material.MACE)));
+
+        final GameRule leavesWaterlog =
+                new GameRule("leaves_waterlog", "Feuilles immergées", ChatColor.GREEN, ItemStack.of(Material.OAK_LEAVES));
+        leavesWaterlog.state(false);
+        this.addRule(leavesWaterlog);
     }
 
     @Override
