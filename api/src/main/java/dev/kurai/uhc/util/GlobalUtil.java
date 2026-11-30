@@ -4,15 +4,10 @@ import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.event.defaults.player.PlayerExplosionEvent;
 import dev.kurai.uhc.profile.Profile;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.util.BlockIterator;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
@@ -287,65 +282,6 @@ public final class GlobalUtil {
                                 .getOrCreateProfile(player)
                                 .alive())
                 .toList();
-    }
-
-    public static Location getTargetLocation(final Player player, final int distance) {
-        Location loc = player.getEyeLocation();
-
-        for (int i = 0; i < distance; i++) {
-            loc = loc.add(loc.getDirection());
-            if (!loc.getBlock().getType().equals(AIR)) {
-                break;
-            }
-        }
-
-        return loc;
-    }
-
-    public static @Nullable Block getTargetBlock(final Player player, final int distance) {
-        final var iterator = new BlockIterator(player, distance);
-        while (iterator.hasNext()) {
-            final var block = iterator.next();
-            if (!block.getType().equals(AIR)) {
-                return block;
-            }
-        }
-
-        return null;
-    }
-
-    public static @Nullable Player getTargetPlayer(final Player player) {
-        return getTarget(
-                player,
-                player.getWorld().getPlayers().stream()
-                        .filter(target -> UltraHardcoreAPI.getInstance()
-                                .profileService()
-                                .getOrCreateProfile(target)
-                                .alive())
-                        .toList());
-    }
-
-    private static <T extends Entity> @Nullable T getTarget(final @Nullable Entity entity, final Iterable<T> entities) {
-        if (entity == null) {
-            return null;
-        }
-
-        T target = null;
-        final double threshold = 2;
-
-        for (final T other : entities) {
-            final Vector n =
-                    other.getLocation().toVector().subtract(entity.getLocation().toVector());
-            if (entity.getLocation().getDirection().normalize().crossProduct(n).lengthSquared() < threshold
-                    && n.normalize().dot(entity.getLocation().getDirection().normalize()) >= 0) {
-                if (target == null
-                        || target.getLocation().distanceSquared(entity.getLocation())
-                                > other.getLocation().distanceSquared(entity.getLocation())) {
-                    target = other;
-                }
-            }
-        }
-        return target;
     }
 
     public static List<Location> getArcBetween(
