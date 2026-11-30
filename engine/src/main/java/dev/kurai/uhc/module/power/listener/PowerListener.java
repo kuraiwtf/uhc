@@ -25,9 +25,9 @@ import dev.kurai.uhc.module.service.ModuleService;
 import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.profile.ProfileService;
 import dev.kurai.uhc.util.CC;
-import dev.kurai.uhc.util.GlobalUtil;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -143,7 +143,6 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
                 .filter(power -> power.isSimilar(held))
                 .findFirst()
                 .orElse(null);
-
         if (foundPower == null) {
             return;
         }
@@ -175,17 +174,16 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
             return;
         }
 
-        final var player = event.getPlayer();
-        final var profile = this.profileService.getOrCreateProfile(player.getUniqueId());
-
         final boolean rightClick = event.getAction().name().contains("RIGHT");
         final boolean leftClick = event.getAction().name().contains("LEFT");
         if (!rightClick && !leftClick) {
             return;
         }
 
+        final Player player = event.getPlayer();
+        final Profile profile = this.profileService.getOrCreateProfile(player.getUniqueId());
         final var simplePowerClass = rightClick ? RightClickItemPower.class : LeftClickItemPower.class;
-        final var foundPower = profile.getPowers().stream()
+        final AbstractItemPower foundPower = profile.getPowers().stream()
                 .filter(simplePowerClass::isInstance)
                 .map(simplePowerClass::cast)
                 .filter(power -> power.hasPowerInHand(player))
@@ -208,45 +206,10 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
         event.setCancelled(true);
     }
 
-    /*@EventHandler
-    public void onParentInteract(final PlayerInteractEvent event) {
-      if (!event.hasItem()) {
-        return;
-      }
-
-      final var player = event.getPlayer();
-      final var profile = this.profileService.getOrCreateProfile(player.getUniqueId());
-      if (profile == null) {
-        return;
-      }
-
-      if (!event.getAction().name().contains("RIGHT")) {
-        return;
-      }
-
-      final var foundPower =
-          profile.getPowers().stream()
-              .filter(AbstractParentItemPower.class::isInstance)
-              .map(AbstractParentItemPower.class::cast)
-              .filter(power -> power.getIcon(player).isSimilar(event.getItem()))
-              .findFirst()
-              .orElse(null);
-
-      if (foundPower == null || foundPower.getCurrentPower() == null) {
-        return;
-      }
-
-      foundPower.getCurrentPower().use(player);
-      event.setCancelled(true);
-    }*/
-
     private void handleTargetItemPower(
             final Player player, final PlayerTargetItemPower foundPower, final Cancellable cancellable) {
-        final var target = GlobalUtil.getTargetPlayer(player);
-        if (target == null
-                || target.getWorld() != player.getWorld()
-                || target.getLocation().distanceSquared(player.getLocation())
-                        > foundPower.getRange() * foundPower.getRange()) {
+        final Entity entity = player.getTargetEntity(foundPower.getRange());
+        if (!(entity instanceof final Player target)) {
             player.sendMessage(CC.prefix("&cVous devez cibler un joueur pour utiliser ce pouvoir."));
             return;
         }
@@ -255,9 +218,7 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
                 this.profileService.getOrCreateProfile(player),
                 this.profileService.getOrCreateProfile(target),
                 foundPower);
-        Bukkit.getPluginManager().callEvent(event);
-
-        if (event.isCancelled()) {
+        if (!event.callEvent()) {
             player.sendMessage(CC.prefix("§cVous ne pouvez pas cibler ce joueur."));
             return;
         }
@@ -289,16 +250,12 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
     public void onPlayerCommandPreprocess(final PlayerCommandPreprocessEvent event) {
         final var player = event.getPlayer();
         final var profile = this.profileService.getOrCreateProfile(player.getUniqueId());
-        if (profile == null) {
-            return;
-        }
-
         final var commandLabel = this.moduleService.getCurrentModule().getCommandName();
         if (commandLabel == null) {
             return;
         }
 
-        final var prefix = "/" + commandLabel.toLowerCase() + " ";
+        final var prefix = '/' + commandLabel.toLowerCase() + ' ';
         if (!event.getMessage().toLowerCase().startsWith(prefix)) {
             return;
         }
@@ -312,7 +269,6 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
                 .filter(power -> commandName.equalsIgnoreCase(power.getCommandName()))
                 .findFirst()
                 .orElse(null);
-
         if (foundPower == null) {
             return;
         }
