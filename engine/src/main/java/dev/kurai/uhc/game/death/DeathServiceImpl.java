@@ -23,7 +23,6 @@ import net.kyori.adventure.sound.Sound;
 import org.bukkit.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -127,7 +126,7 @@ public final class DeathServiceImpl implements DeathService {
             inventory.setArmorContents(new ItemStack[4]);
 
             for (final CustomItem item : this.ultraHardcore.itemService().findAllBySpectatorOnly()) {
-                inventory.setItem(item.getSlot(), item.provideIcon(player));
+                inventory.setItem(item.slot(), item.provideIcon(player));
             }
 
             player.spigot().respawn();

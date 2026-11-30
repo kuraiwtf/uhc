@@ -30,19 +30,19 @@ public abstract class CustomItem {
 
     public void onDrop(final Player player, final PlayerDropItemEvent event) {}
 
-    public final String getIdentifier() {
+    public final String identifier() {
         return this.identifier;
     }
 
-    public final int getSlot() {
+    public final int slot() {
         return this.slot;
     }
 
-    public final boolean isHostOnly() {
+    public final boolean hostOnly() {
         return this.hostOnly;
     }
 
-    public final boolean isSpectatorOnly() {
+    public final boolean spectatorOnly() {
         return this.spectatorOnly;
     }
 }

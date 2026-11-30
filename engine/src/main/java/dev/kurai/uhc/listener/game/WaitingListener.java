@@ -77,10 +77,10 @@ public final class WaitingListener implements Listener {
                         .build());
 
         for (final CustomItem item :
-                this.ultraHardcore.itemService().findAllBy(customItem -> !customItem.isSpectatorOnly())) {
-            if (!item.isHostOnly()
+                this.ultraHardcore.itemService().findAllBy(customItem -> !customItem.spectatorOnly())) {
+            if (!item.hostOnly()
                     || this.ultraHardcore.gameService().hostService().hasHostAccess(player)) {
-                this.setItem(player, item.getSlot(), item.getClass());
+                this.setItem(player, item.slot(), item.getClass());
             }
         }
 
@@ -95,12 +95,12 @@ public final class WaitingListener implements Listener {
         }
 
         for (final CustomItem item :
-                this.ultraHardcore.itemService().findAllBy(customItem -> !customItem.isSpectatorOnly())) {
-            if (!item.isHostOnly()) {
+                this.ultraHardcore.itemService().findAllBy(customItem -> !customItem.spectatorOnly())) {
+            if (!item.hostOnly()) {
                 continue;
             }
 
-            final int slot = item.getSlot();
+            final int slot = item.slot();
             if (event.getStatus() == HostAccessUpdateEvent.Status.ALLOWED) {
                 this.setItem(player, slot, item.getClass());
             } else {

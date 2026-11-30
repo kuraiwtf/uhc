@@ -38,12 +38,12 @@ public final class ItemServiceImpl implements ItemService {
 
     @Override
     public void registerItem(final CustomItem item) {
-        this.registeredItems.put(item.getIdentifier(), item);
+        this.registeredItems.put(item.identifier(), item);
     }
 
     @Override
     public void unregisterItem(final CustomItem item) {
-        this.registeredItems.remove(item.getIdentifier());
+        this.registeredItems.remove(item.identifier());
     }
 
     @Override

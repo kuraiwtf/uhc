@@ -24,11 +24,11 @@ public interface ItemService {
     }
 
     default Collection<CustomItem> findAllByHostOnly() {
-        return this.findAllBy(CustomItem::isHostOnly);
+        return this.findAllBy(CustomItem::hostOnly);
     }
 
     default Collection<CustomItem> findAllBySpectatorOnly() {
-        return this.findAllBy(CustomItem::isSpectatorOnly);
+        return this.findAllBy(CustomItem::spectatorOnly);
     }
 
     void registerItem(final CustomItem item);
