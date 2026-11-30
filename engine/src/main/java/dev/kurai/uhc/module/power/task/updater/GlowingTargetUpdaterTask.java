@@ -7,7 +7,6 @@ import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.module.power.defaults.item.impl.player.PlayerTargetItemPower;
 import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.profile.ProfileService;
-import dev.kurai.uhc.util.GlobalUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
@@ -40,14 +39,8 @@ public final class GlowingTargetUpdaterTask implements Runnable {
     }
 
     private void handlePower(final Player player, final PlayerTargetItemPower power) {
-        if (!power.hasPowerInHand(player)) {
-            return;
-        }
-
-        final var target = GlobalUtil.getTargetPlayer(player);
-        if (target == null
-                || !target.isOnline()
-                || !(this.profileService.getOrCreateProfile(target).alive())) {
+        if (!power.hasPowerInHand(player)
+                || !(player.getTargetEntity(power.getRange()) instanceof final Player target)) {
             return;
         }
 
@@ -57,8 +50,7 @@ public final class GlowingTargetUpdaterTask implements Runnable {
                     .runTaskLater(
                             UltraHardcoreAPI.getInstance().plugin(),
                             () -> {
-                                final var newTarget = GlobalUtil.getTargetPlayer(player);
-                                if (newTarget == null) {
+                                if (!(player.getTargetEntity(power.getRange()) instanceof final Player newTarget)) {
                                     GLOW_MODULE.resetGlow(apolloPlayer, target.getUniqueId());
                                     return;
                                 }
