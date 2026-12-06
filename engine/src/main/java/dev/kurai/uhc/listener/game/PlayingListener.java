@@ -21,11 +21,14 @@ import dev.kurai.uhc.util.SitUtil;
 import dev.kurai.uhc.util.SpectatorVisibility;
 import dev.kurai.uhc.util.TimeUtil;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import io.papermc.paper.event.entity.EntityLungeEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Waterlogged;
@@ -47,6 +50,7 @@ import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -68,6 +72,16 @@ public final class PlayingListener implements Listener {
             OreType.IRON, "du ",
             OreType.GOLD, "de l'",
             OreType.DIAMOND, "du ");
+
+    private static final NamespacedKey BASE_ATTACK_DAMAGE = NamespacedKey.minecraft("base_attack_damage");
+    private static final Map<Material, Double> LEGACY_AXE_DAMAGE = Map.of(
+            WOODEN_AXE, 3.0,
+            GOLDEN_AXE, 3.0,
+            STONE_AXE, 4.0,
+            COPPER_AXE, 4.0,
+            IRON_AXE, 5.0,
+            DIAMOND_AXE, 6.0,
+            NETHERITE_AXE, 7.0);
 
     private final UltraHardcoreAPI ultraHardcore;
 
@@ -257,6 +271,72 @@ public final class PlayingListener implements Listener {
         final var bucket = stack.asOne();
         bucket.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         return bucket;
+    }
+
+    @EventHandler
+    public void onAxeCraft(final PrepareItemCraftEvent event) {
+        final var axe = this.legacyAxe(event.getInventory().getResult());
+        if (axe != null) {
+            event.getInventory().setResult(axe);
+        }
+    }
+
+    @EventHandler
+    public void onAxeSmith(final PrepareSmithingEvent event) {
+        final var axe = this.legacyAxe(event.getResult());
+        if (axe != null) {
+            event.setResult(axe);
+        }
+    }
+
+    @EventHandler
+    public void onAxeSlotChange(final PlayerInventorySlotChangeEvent event) {
+        final var stack = event.getNewItemStack();
+        final var inventory = event.getPlayer().getInventory();
+        final var slot = event.getSlot();
+        if (slot < 0 || slot >= inventory.getSize() || !stack.equals(inventory.getItem(slot))) {
+            return;
+        }
+
+        final var axe = this.legacyAxe(stack);
+        if (axe != null) {
+            inventory.setItem(slot, axe);
+        }
+    }
+
+    private @Nullable ItemStack legacyAxe(final @Nullable ItemStack stack) {
+        if (stack == null) {
+            return null;
+        }
+
+        final Double damage = LEGACY_AXE_DAMAGE.get(stack.getType());
+        final var modifiers = stack.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        if (damage == null || modifiers == null) {
+            return null;
+        }
+
+        boolean changed = false;
+        final var builder = ItemAttributeModifiers.itemAttributes();
+        for (final var entry : modifiers.modifiers()) {
+            var modifier = entry.modifier();
+            if (entry.attribute() == Attribute.ATTACK_DAMAGE
+                    && modifier.getKey().equals(BASE_ATTACK_DAMAGE)
+                    && modifier.getAmount() != damage) {
+                modifier = new AttributeModifier(
+                        modifier.getKey(), damage, modifier.getOperation(), modifier.getSlotGroup());
+                changed = true;
+            }
+
+            builder.addModifier(entry.attribute(), modifier, entry.getGroup(), entry.display());
+        }
+
+        if (!changed) {
+            return null;
+        }
+
+        final var axe = stack.clone();
+        axe.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, builder.build());
+        return axe;
     }
 
     @EventHandler
@@ -493,8 +573,14 @@ public final class PlayingListener implements Listener {
         final ProfileService profileService = this.ultraHardcore.profileService();
         final Profile profile = profileService.getOrCreateProfile(player.getUniqueId());
         if (!profile.alive()) {
-            player.spigot().respawn();
-            player.teleport(this.ultraHardcore.worldService().getWorld().getSpawnLocation());
+            Bukkit.getScheduler().runTask(this.ultraHardcore.plugin(), () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+
+                player.spigot().respawn();
+                player.teleport(this.ultraHardcore.worldService().getWorld().getSpawnLocation());
+            });
             return;
         }
 
