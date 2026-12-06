@@ -1,13 +1,11 @@
 package dev.kurai.uhc.listener.game;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.adventure.UltraHardcoreKey;
 import dev.kurai.uhc.ecs.component.defaults.NameComponent;
 import dev.kurai.uhc.event.defaults.game.GameTickEvent;
 import dev.kurai.uhc.event.defaults.player.PlayerDamageByPlayerEvent;
-import dev.kurai.uhc.game.configuration.ore.OreConfiguration;
 import dev.kurai.uhc.game.death.DeathContext;
 import dev.kurai.uhc.game.disconnect.DisconnectService;
 import dev.kurai.uhc.game.rule.GameRuleService;
@@ -18,10 +16,13 @@ import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.profile.ProfileService;
 import dev.kurai.uhc.profile.component.*;
 import dev.kurai.uhc.util.CC;
+import dev.kurai.uhc.util.Ores;
 import dev.kurai.uhc.util.SitUtil;
 import dev.kurai.uhc.util.SpectatorVisibility;
 import dev.kurai.uhc.util.TimeUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.event.entity.EntityLungeEvent;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
@@ -51,7 +52,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Consumer;
 
 import static dev.kurai.uhc.util.CC.prefix;
 import static net.kyori.adventure.text.Component.text;
@@ -60,26 +60,14 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.SUFFOCATION;
 
 public final class PlayingListener implements Listener {
 
-    private static final Map<Material, Consumer<ProfileMiningComponent>> MINING_STATISTICS = Maps.newHashMap();
-    private static final Map<Material, OreType> ORE_TYPES = Map.of(
-            IRON_ORE, OreType.IRON,
-            GOLD_ORE, OreType.GOLD,
-            DIAMOND_ORE, OreType.DIAMOND);
-    private static final Map<Material, Component> ORE_NAMES = Map.of(
-            IRON_ORE, text("fer", NamedTextColor.GRAY),
-            GOLD_ORE, text("or", NamedTextColor.YELLOW),
-            DIAMOND_ORE, text("diamant", NamedTextColor.AQUA));
-    private static final Map<Material, String> ARTICLES = Map.of(
-            IRON_ORE, "du ",
-            GOLD_ORE, "de l'",
-            DIAMOND_ORE, "du ");
-
-    static {
-        MINING_STATISTICS.put(STONE, component -> component.setStoneMined(component.getStoneMined() + 1));
-        MINING_STATISTICS.put(IRON_ORE, component -> component.setIronMined(component.getIronMined() + 1));
-        MINING_STATISTICS.put(GOLD_ORE, component -> component.setGoldMined(component.getGoldMined() + 1));
-        MINING_STATISTICS.put(DIAMOND_ORE, component -> component.setDiamondMined(component.getDiamondMined() + 1));
-    }
+    private static final Map<OreType, Component> ORE_NAMES = Map.of(
+            OreType.IRON, text("fer", NamedTextColor.GRAY),
+            OreType.GOLD, text("or", NamedTextColor.YELLOW),
+            OreType.DIAMOND, text("diamant", NamedTextColor.AQUA));
+    private static final Map<OreType, String> ARTICLES = Map.of(
+            OreType.IRON, "du ",
+            OreType.GOLD, "de l'",
+            OreType.DIAMOND, "du ");
 
     private final UltraHardcoreAPI ultraHardcore;
 
@@ -232,6 +220,43 @@ public final class PlayingListener implements Listener {
         if (this.isDisabledItem(event.getInventory().getResult())) {
             event.getInventory().setResult(null);
         }
+    }
+
+    @EventHandler
+    public void onBucketCraft(final PrepareItemCraftEvent event) {
+        final var result = event.getInventory().getResult();
+        if (result != null && result.getType() == BUCKET) {
+            event.getInventory().setResult(this.unstackableBucket(result));
+        }
+    }
+
+    @EventHandler
+    public void onBucketSlotChange(final PlayerInventorySlotChangeEvent event) {
+        final var stack = event.getNewItemStack();
+        if (stack.getType() != BUCKET || (stack.getMaxStackSize() == 1 && stack.getAmount() == 1)) {
+            return;
+        }
+
+        final var player = event.getPlayer();
+        final var inventory = player.getInventory();
+        final var slot = event.getSlot();
+        if (slot < 0 || slot >= inventory.getSize() || !stack.equals(inventory.getItem(slot))) {
+            return;
+        }
+
+        final var bucket = this.unstackableBucket(stack);
+        inventory.setItem(slot, bucket);
+        for (int i = 1; i < stack.getAmount(); i++) {
+            for (final var leftover : inventory.addItem(bucket.clone()).values()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
+            }
+        }
+    }
+
+    private ItemStack unstackableBucket(final ItemStack stack) {
+        final var bucket = stack.asOne();
+        bucket.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
+        return bucket;
     }
 
     @EventHandler
@@ -506,10 +531,12 @@ public final class PlayingListener implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBlockBreak(final BlockBreakEvent event) {
         final var block = event.getBlock();
-        if (!MINING_STATISTICS.containsKey(block.getType())) {
+        final var blockType = block.getType();
+        final var oreType = Ores.limitedType(blockType);
+        if (blockType != STONE && oreType == null) {
             return;
         }
 
@@ -520,40 +547,35 @@ public final class PlayingListener implements Listener {
         }
 
         final var miningComponent = profile.getComponent(ProfileMiningComponent.class);
-        final var blockType = block.getType();
-
-        boolean limitReached = false;
-        if (blockType == IRON_ORE) {
-            final var ironLimit = OreConfiguration.IRON_LIMIT_OPTION.getValue();
-            if (ironLimit > 0 && miningComponent.getIronMined() >= ironLimit) {
-                limitReached = true;
-            }
-        } else if (blockType == GOLD_ORE) {
-            final var goldLimit = OreConfiguration.GOLD_LIMIT_OPTION.getValue();
-            if (goldLimit > 0 && miningComponent.getGoldMined() >= goldLimit) {
-                limitReached = true;
-            }
-        } else if (blockType == DIAMOND_ORE) {
-            final var diamondLimit = OreConfiguration.DIAMOND_LIMIT_OPTION.getValue();
-            if (diamondLimit > 0 && miningComponent.getDiamondMined() >= diamondLimit) {
-                limitReached = true;
-            }
+        if (miningComponent == null) {
+            return;
         }
 
-        if (limitReached) {
-            if (blockType == DIAMOND_ORE) {
+        if (oreType == null) {
+            miningComponent.setStoneMined(miningComponent.getStoneMined() + 1);
+            return;
+        }
+
+        final var limit = oreType.getOption().getValue();
+        if (limit > 0 && this.getMinedAmount(miningComponent, oreType) >= limit) {
+            if (oreType == OreType.DIAMOND) {
                 player.getInventory().addItem(new ItemStack(Material.GOLD_INGOT, 2));
                 event.setExpToDrop(0);
                 player.giveExp(ThreadLocalRandom.current().nextInt(2, 6));
             }
 
-            event.getBlock().setType(AIR);
+            event.setDropItems(false);
             return;
         }
 
-        MINING_STATISTICS.get(blockType).accept(miningComponent);
+        switch (oreType) {
+            case IRON -> miningComponent.setIronMined(miningComponent.getIronMined() + 1);
+            case GOLD -> miningComponent.setGoldMined(miningComponent.getGoldMined() + 1);
+            case DIAMOND -> miningComponent.setDiamondMined(miningComponent.getDiamondMined() + 1);
+        }
 
-        if (blockType == GOLD_ORE || blockType == DIAMOND_ORE) {
+        final var mined = this.getMinedAmount(miningComponent, oreType);
+        if (oreType != OreType.IRON) {
             this.ultraHardcore
                     .loggerService()
                     .broadcastSpectator(
@@ -561,33 +583,30 @@ public final class PlayingListener implements Listener {
                             "§6"
                                     + player.getName()
                                     + "§f vient de miner §6"
-                                    + (blockType == GOLD_ORE ? "de l'or" : "du diamant")
+                                    + (oreType == OreType.GOLD ? "de l'or" : "du diamant")
                                     + "§f (§6"
-                                    + this.getMinedAmount(miningComponent, blockType)
+                                    + mined
                                     + "§f au total).",
                             block.getLocation());
         }
 
-        final var oreName = ORE_NAMES.get(blockType);
-        if (oreName != null) {
-            final var limit = ORE_TYPES.get(blockType).getOption().getValue();
-            if (limit > 0) {
-                final var oreColor = oreName.color();
-                profile.getActionbar()
-                        .registerActionbarEntry(
-                                UltraHardcoreKey.key("ore_mined"),
-                                text("Vous venez de miner ")
-                                        .append(text(ARTICLES.get(blockType)))
-                                        .append(oreName)
-                                        .append(text("."))
-                                        .appendSpace()
-                                        .append(text('(', NamedTextColor.GRAY))
-                                        .append(text(this.getMinedAmount(miningComponent, blockType), oreColor))
-                                        .append(text('/', NamedTextColor.GRAY))
-                                        .append(text(limit, oreColor))
-                                        .append(text(')', NamedTextColor.GRAY)),
-                                Duration.ofSeconds(3L));
-            }
+        if (limit > 0) {
+            final var oreName = ORE_NAMES.get(oreType);
+            final var oreColor = oreName.color();
+            profile.getActionbar()
+                    .registerActionbarEntry(
+                            UltraHardcoreKey.key("ore_mined"),
+                            text("Vous venez de miner ")
+                                    .append(text(ARTICLES.get(oreType)))
+                                    .append(oreName)
+                                    .append(text("."))
+                                    .appendSpace()
+                                    .append(text('(', NamedTextColor.GRAY))
+                                    .append(text(mined, oreColor))
+                                    .append(text('/', NamedTextColor.GRAY))
+                                    .append(text(limit, oreColor))
+                                    .append(text(')', NamedTextColor.GRAY)),
+                            Duration.ofSeconds(3L));
         }
     }
 
@@ -608,13 +627,11 @@ public final class PlayingListener implements Listener {
                 || (Tag.ITEMS_SPEARS.isTagged(type) && !ruleService.isRuleEnabled("spear"));
     }
 
-    private int getMinedAmount(final ProfileMiningComponent component, final Material blockType) {
-        if (blockType == IRON_ORE) {
-            return component.getIronMined();
-        } else if (blockType == GOLD_ORE) {
-            return component.getGoldMined();
-        } else {
-            return component.getDiamondMined();
-        }
+    private int getMinedAmount(final ProfileMiningComponent component, final OreType oreType) {
+        return switch (oreType) {
+            case IRON -> component.getIronMined();
+            case GOLD -> component.getGoldMined();
+            case DIAMOND -> component.getDiamondMined();
+        };
     }
 }
