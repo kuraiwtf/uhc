@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.sound.Sound;
 import org.bukkit.*;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
@@ -28,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static dev.kurai.uhc.util.CC.center;
 import static dev.kurai.uhc.util.CC.emptyLine;
@@ -66,10 +68,9 @@ public final class DeathServiceImpl implements DeathService {
 
     @Override
     public void revive(final Profile profile, final @Nullable Location location) {
-        profile.executeAction(player -> {
-            final Location target = location != null ? location : this.randomLocation();
-            player.spigot().respawn();
-            player.teleport(target);
+        final DeathRecordComponent component = profile.getComponent(DeathRecordComponent.class);
+        profile.executeAction(online -> this.respawn(online, player -> {
+            player.teleport(location != null ? location : this.randomLocation());
 
             player.setGameMode(GameMode.SURVIVAL);
             player.setHealth(player.getMaxHealth());
@@ -80,7 +81,6 @@ public final class DeathServiceImpl implements DeathService {
 
             player.setFireTicks(0);
 
-            final DeathRecordComponent component = profile.getComponent(DeathRecordComponent.class);
             if (component != null) {
                 final var droppedItems = component.droppedItems();
                 for (final var entity : component.location().getWorld().getEntities()) {
@@ -92,13 +92,27 @@ public final class DeathServiceImpl implements DeathService {
                 player.getInventory().setContents(component.inventory());
                 player.getInventory().setArmorContents(component.armor());
             }
-        });
+        }));
 
         profile.state(ProfileState.ALIVE);
         profile.removeComponent(DeathRecordComponent.class);
 
         profile.removeComponent(ProcessingDeathComponent.class);
         profile.removeComponent(PlayerInformationComponent.class);
+    }
+
+    private void respawn(final Player player, final Consumer<Player> action) {
+        Bukkit.getScheduler().runTask(this.ultraHardcore.plugin(), () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+
+            if (player.isDead()) {
+                player.spigot().respawn();
+            }
+
+            action.accept(player);
+        });
     }
 
     private Location randomLocation() {
@@ -120,7 +134,7 @@ public final class DeathServiceImpl implements DeathService {
             return;
         }
 
-        profile.executeAction(player -> {
+        profile.executeAction(online -> this.respawn(online, player -> {
             final PlayerInventory inventory = player.getInventory();
             inventory.setContents(new ItemStack[36]);
             inventory.setArmorContents(new ItemStack[4]);
@@ -129,10 +143,9 @@ public final class DeathServiceImpl implements DeathService {
                 inventory.setItem(item.slot(), item.provideIcon(player));
             }
 
-            player.spigot().respawn();
             player.setGameMode(GameMode.SPECTATOR);
             player.teleport(component.lastLocation());
-        });
+        }));
 
         Bukkit.getPluginManager().callEvent(new GameDeathEvent(killer, profile));
 
