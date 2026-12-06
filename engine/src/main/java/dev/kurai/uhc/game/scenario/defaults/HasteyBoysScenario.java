@@ -45,17 +45,13 @@ public final class HasteyBoysScenario extends AbstractScenario implements Listen
     @EventHandler
     public void onPrepareItemCraft(final PrepareItemCraftEvent event) {
         final var recipe = event.getRecipe();
-        if (recipe == null) {
-            return;
+        if (recipe != null) {
+            final var result = recipe.getResult();
+            if (TOOLS.contains(result.getType())) {
+                result.addUnsafeEnchantment(Enchantment.EFFICIENCY, 3);
+                result.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+                event.getInventory().setResult(result);
+            }
         }
-
-        final var result = recipe.getResult();
-        if (!TOOLS.contains(result.getType())) {
-            return;
-        }
-
-        result.addUnsafeEnchantment(Enchantment.EFFICIENCY, 3);
-        result.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
-        event.getInventory().setResult(result);
     }
 }

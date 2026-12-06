@@ -7,53 +7,53 @@ import dev.kurai.uhc.game.scenario.ScenarioCategory;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Set;
+
+import static org.bukkit.Material.*;
 
 public final class CobblestoneOnlyScenario extends AbstractScenario implements Listener {
+
+    private static final Set<Material> STONE_VARIANTS =
+            Set.of(STONE, GRANITE, DIORITE, ANDESITE, DEEPSLATE, COBBLED_DEEPSLATE, TUFF);
 
     public CobblestoneOnlyScenario(final UltraHardcoreAPI ultraHardcore) {
         super("cobblestone_only", "Cobble Only", ultraHardcore, ScenarioCategory.MINING);
     }
 
-    @EventHandler
-    public void onBlockBreak(final BlockBreakEvent event) {
-        this.apply(event.getBlock());
-    }
-
-    @EventHandler
-    public void onBlockExplode(final BlockExplodeEvent event) {
-        this.applyAll(event.blockList());
-    }
-
-    @EventHandler
-    public void onEntityExplode(final EntityExplodeEvent event) {
-        this.applyAll(event.blockList());
-    }
-
-    private void applyAll(final List<Block> blocks) {
-        blocks.removeIf(block -> {
-            if (block.getType() != Material.STONE) {
-                return false;
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockDropItem(final BlockDropItemEvent event) {
+        for (final var item : event.getItems()) {
+            final var stack = item.getItemStack();
+            if (STONE_VARIANTS.contains(stack.getType())) {
+                item.setItemStack(stack.withType(COBBLESTONE));
             }
-
-            this.apply(block);
-            return true;
-        });
+        }
     }
 
-    private void apply(final Block block) {
-        if (block.getType() != Material.STONE) {
-            return;
-        }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockExplode(final BlockExplodeEvent event) {
+        this.convert(event.blockList());
+    }
 
-        block.setType(Material.AIR);
-        block.getWorld().dropItem(block.getLocation().clone().add(0.5, 0.5, 0.5), new ItemStack(Material.COBBLESTONE));
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityExplode(final EntityExplodeEvent event) {
+        this.convert(event.blockList());
+    }
+
+    private void convert(final List<Block> blocks) {
+        for (final var block : blocks) {
+            if (STONE_VARIANTS.contains(block.getType())) {
+                block.setType(COBBLESTONE, false);
+            }
+        }
     }
 
     @Override

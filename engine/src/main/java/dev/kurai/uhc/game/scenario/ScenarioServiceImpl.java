@@ -28,6 +28,7 @@ public final class ScenarioServiceImpl implements ScenarioService {
                 new SafeMinersScenario(ultraHardcore),
                 new TimberScenario(ultraHardcore),
                 new UnbreakableScenario(ultraHardcore),
+                new VeinMinerScenario(ultraHardcore),
                 new VisibleEffectScenario(ultraHardcore));
     }
 
