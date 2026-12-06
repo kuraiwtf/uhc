@@ -26,13 +26,7 @@ public final class WorldServiceImpl implements WorldService {
         this.plugin = plugin;
         this.profileService = profileService;
 
-        final WorldGenerationSettings settings = WorldGenerationSettings.load(
-                Objects.requireNonNull(plugin.getConfig().getConfigurationSection("world-generation")));
-        plugin.getServer().getPluginManager().registerEvents(
-                new UltraHardcoreStructureListener(WORLD_NAME, settings.structures()), plugin);
-        this.world = WorldCreator.name(WORLD_NAME)
-                .generator(new UltraHardcoreChunkGenerator(settings))
-                .createWorld();
+        this.world = WorldCreator.name(WORLD_NAME).createWorld();
         this.world.setAutoSave(false);
         this.world.setGameRuleValue("doDaylightCycle", "false");
         this.world.setGameRuleValue("doWeatherCycle", "false");
@@ -47,19 +41,5 @@ public final class WorldServiceImpl implements WorldService {
     @Override
     public World getWorld() {
         return this.world;
-    }
-
-    @Override
-    public void preload(final World world, final int radius) {
-        if (this.preloadedWorlds.add(world.getName())) {
-            for (final Entity entity : world.getEntities()) {
-                if (entity.getType() != EntityType.PLAYER) {
-                    entity.remove();
-                }
-            }
-
-            world.setGameRuleValue("doMobSpawning", "false");
-            new WorldPreloadTask(this.profileService, world, radius).runTaskTimer(this.plugin, 0, 1L);
-        }
     }
 }
