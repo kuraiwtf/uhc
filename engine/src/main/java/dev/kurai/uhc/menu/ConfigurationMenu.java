@@ -70,7 +70,6 @@ public final class ConfigurationMenu extends Menu {
             back.set(32, new EmptyModuleButton());
         }
 
-        front.set(37, new PreloadButton(this.ultraHardcore.worldService()));
         front.set(43, new AccessibilityButton());
 
         front.set(49, new StartButton(this.ultraHardcore.gameService().startService()));
@@ -247,29 +246,6 @@ public final class ConfigurationMenu extends Menu {
                     .name("&c&lConfiguration indisponible")
                     .lore("", "&7" + BAR + "&f Vous ne pouvez&c pas", "&f  configurer ce jeu.", "")
                     .asItemStack();
-        }
-    }
-
-    private static final class PreloadButton extends Button {
-
-        private final WorldService worldService;
-
-        private PreloadButton(final WorldService worldService) {
-            this.worldService = worldService;
-        }
-
-        @Override
-        public ItemStack getIcon() {
-            return new ItemBuilder(Material.GRASS_BLOCK)
-                    .name("&a&lPré-générer")
-                    .lore("", "&7" + BAR + "&r Cliquez pour pré-générer", "&r  le monde de la partie.", "")
-                    .asItemStack();
-        }
-
-        @Override
-        public void onClick(final ButtonClick click) {
-            this.worldService.preload(this.worldService.getWorld(), BorderConfiguration.INITIAL_SIZE_OPTION.getValue());
-            click.getMenu().close();
         }
     }
 
