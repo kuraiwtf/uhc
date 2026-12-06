@@ -8,7 +8,7 @@ import static net.kyori.adventure.key.Key.key;
 
 public final class BorderConfiguration {
 
-    public static final Option<Integer> INITIAL_SIZE_OPTION = rangedOption(key("initial_size"), 300, 3000, 1250);
+    public static final Option<Integer> INITIAL_SIZE_OPTION = rangedOption(key("initial_size"), 300, 1500, 1250);
     public static final Option<Integer> FINAL_SIZE_OPTION = rangedOption(key("final_size"), 100, 500, 300);
 
     public static final Option<Float> SHRINK_SPEED_OPTION = option(key("shrink_speed"), 1.0f);
