@@ -153,7 +153,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.tabListService = new TabListServiceImpl(this);
         this.whitelistService = new WhitelistServiceImpl();
         this.winService = new WinServiceImpl(this.profileService, this.teamService);
-        this.worldService = new WorldServiceImpl(this.plugin, this.profileService);
+        this.worldService = new WorldServiceImpl();
 
         this.commandRegistrar.registerCommands(
                 new AnswerCommand(this),
