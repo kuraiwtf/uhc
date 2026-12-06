@@ -2,6 +2,7 @@ package dev.kurai.uhc.game.death;
 
 import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
+import dev.kurai.uhc.event.defaults.game.death.GameDeathDropEvent;
 import dev.kurai.uhc.event.defaults.game.death.GameDeathEvent;
 import dev.kurai.uhc.event.defaults.game.death.GamePreDeathEvent;
 import dev.kurai.uhc.game.GameService;
@@ -150,16 +151,18 @@ public final class DeathServiceImpl implements DeathService {
         Bukkit.getPluginManager().callEvent(new GameDeathEvent(killer, profile));
 
         final Location location = component.lastLocation();
-        final List<UUID> droppedItems = Lists.newArrayList();
-        for (final ItemStack stack : component.inventory()) {
-            if (!stack.getPersistentDataContainer().has(AbstractItemPower.POWER_KEY)) {
-                this.dropAt(location, stack, droppedItems);
-            }
-        }
+        final List<ItemStack> drops = Lists.newArrayList();
+        this.collectDrops(component.inventory(), drops);
+        this.collectDrops(component.armor(), drops);
 
-        for (final ItemStack stack : component.armor()) {
-            if (!stack.getPersistentDataContainer().has(AbstractItemPower.POWER_KEY)) {
-                this.dropAt(location, stack, droppedItems);
+        final GameDeathDropEvent dropEvent = new GameDeathDropEvent(profile, killer, location.clone(), drops);
+        Bukkit.getPluginManager().callEvent(dropEvent);
+
+        final Location dropLocation = dropEvent.getLocation();
+        final List<UUID> droppedItems = Lists.newArrayList();
+        for (final ItemStack stack : dropEvent.getDrops()) {
+            if (stack != null && !stack.isEmpty()) {
+                droppedItems.add(dropLocation.getWorld().dropItem(dropLocation, stack).getUniqueId());
             }
         }
 
@@ -231,11 +234,13 @@ public final class DeathServiceImpl implements DeathService {
         }
     }
 
-    private void dropAt(final Location location, final @Nullable ItemStack item, final List<UUID> droppedItems) {
-        if (item == null || item.getType() == Material.AIR) {
-            return;
+    private void collectDrops(final @Nullable ItemStack[] stacks, final List<ItemStack> drops) {
+        for (final ItemStack stack : stacks) {
+            if (stack != null
+                    && !stack.isEmpty()
+                    && !stack.getPersistentDataContainer().has(AbstractItemPower.POWER_KEY)) {
+                drops.add(stack.clone());
+            }
         }
-
-        droppedItems.add(location.getWorld().dropItem(location, item).getUniqueId());
     }
 }

@@ -562,6 +562,12 @@ public final class PlayingListener implements Listener {
         new InventoryViewMenu(player, target, profileService.getOrCreateProfile(target)).open();
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void clearDeathDrops(final PlayerDeathEvent event) {
+        event.getDrops().clear();
+        event.setDroppedExp(0);
+    }
+
     @EventHandler
     public void onPlayerDeath(final PlayerDeathEvent event) {
         event.setDeathMessage(null);
