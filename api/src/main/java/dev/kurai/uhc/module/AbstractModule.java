@@ -13,6 +13,7 @@ import dev.kurai.uhc.module.event.ModuleEventHolder;
 import dev.kurai.uhc.util.Color;
 import dev.kurai.uhc.util.api.Identifiable;
 import dev.kurai.uhc.util.api.name.Nameable;
+import net.j4c0b3y.api.menu.Menu;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -138,6 +139,10 @@ public abstract class AbstractModule
 
     public Collection<Object> commandHandlers() {
         return List.of();
+    }
+
+    public @Nullable Menu providePlayerListMenu(final Player player) {
+        return null;
     }
 
     public @Nullable ModuleMenu provideModuleMenu(final Player player) {

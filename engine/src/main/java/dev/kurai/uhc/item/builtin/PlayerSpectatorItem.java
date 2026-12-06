@@ -1,8 +1,12 @@
 package dev.kurai.uhc.item.builtin;
 
+import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.item.CustomItem;
+import dev.kurai.uhc.menu.spectator.BuiltinPlayerListMenu;
+import dev.kurai.uhc.module.AbstractModule;
 import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
+import net.j4c0b3y.api.menu.Menu;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -10,8 +14,11 @@ import org.bukkit.inventory.ItemStack;
 
 public final class PlayerSpectatorItem extends CustomItem {
 
-    public PlayerSpectatorItem() {
+    private final UltraHardcoreAPI ultraHardcore;
+
+    public PlayerSpectatorItem(final UltraHardcoreAPI ultraHardcore) {
         super("player_spectator", 4, false, true);
+        this.ultraHardcore = ultraHardcore;
     }
 
     @Override
@@ -26,6 +33,13 @@ public final class PlayerSpectatorItem extends CustomItem {
     @Override
     public void onInventoryClick(final Player player, final InventoryClickEvent event) {
         event.setCancelled(true);
-        // todo: spectator list menu, maybe module-specific?
+        final AbstractModule module = this.ultraHardcore.moduleService().getCurrentModule();
+        final Menu moduleListMenu = module.providePlayerListMenu(player);
+        if (moduleListMenu == null) {
+            new BuiltinPlayerListMenu(player, this.ultraHardcore).open();
+            return;
+        }
+
+        moduleListMenu.open();
     }
 }

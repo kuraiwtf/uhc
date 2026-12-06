@@ -26,7 +26,7 @@ public final class ItemServiceImpl implements ItemService {
         this.registerItem(new JumpItem());
         this.registerItem(new LogoutItem());
 
-        this.registerItem(new PlayerSpectatorItem());
+        this.registerItem(new PlayerSpectatorItem(ultraHardcore));
     }
 
     @Override
