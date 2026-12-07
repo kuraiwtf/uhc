@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 
 public final class EffectPacketSender {
 
-    public static final int CLIENT_DURATION = 32767;
+    public static final int CLIENT_DURATION = -1;
 
     private static final PlayerManager PLAYER_MANAGER = PacketEvents.getAPI().getPlayerManager();
 
