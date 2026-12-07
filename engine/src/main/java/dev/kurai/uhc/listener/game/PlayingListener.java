@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static dev.kurai.uhc.util.CC.prefix;
+import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.text;
 import static org.bukkit.Material.*;
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.SUFFOCATION;
@@ -95,16 +96,16 @@ public final class PlayingListener implements Listener {
                 && !offlinePlayer.isWhitelisted()
                 && !this.ultraHardcore.gameService().ruleService().isRuleEnabled("spectator")) {
             event.disallow(
-                    AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "Les spectateurs sont interdits dans la partie.");
+                    AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
+                    text("Les spectateurs sont interdits dans la partie.", NamedTextColor.RED));
         }
     }
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
-        event.setJoinMessage(null);
+        event.joinMessage(empty());
 
         final Player player = event.getPlayer();
-
         final Profile profile = this.ultraHardcore.profileService().getOrCreateProfile(player);
         profile.addComponent(new NameComponent(player.getName()));
 
@@ -155,8 +156,9 @@ public final class PlayingListener implements Listener {
     }
 
     @EventHandler
+    @SuppressWarnings("deprecation")
     public void onPlayerQuit(final PlayerQuitEvent event) {
-        event.setQuitMessage(null);
+        event.quitMessage(empty());
 
         final Player player = event.getPlayer();
         final Profile profile = this.ultraHardcore.profileService().getOrCreateProfile(player);
@@ -186,7 +188,7 @@ public final class PlayingListener implements Listener {
 
     @EventHandler
     public void onSitKick(final PlayerKickEvent event) {
-        if (event.getReason().equals("Flying is not enabled on this server") && SitUtil.isSit(event.getPlayer())) {
+        if (event.getCause() == PlayerKickEvent.Cause.FLYING_PLAYER && SitUtil.isSit(event.getPlayer())) {
             event.setCancelled(true);
         }
     }
@@ -558,7 +560,7 @@ public final class PlayingListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(final PlayerDeathEvent event) {
-        event.setDeathMessage(null);
+        event.deathMessage(empty());
         event.setKeepInventory(true);
         event.setKeepLevel(true);
 
@@ -622,10 +624,6 @@ public final class PlayingListener implements Listener {
 
         final Player player = event.getPlayer();
         final var profile = this.ultraHardcore.profileService().getOrCreateProfile(player.getUniqueId());
-        if (profile == null) {
-            return;
-        }
-
         final var miningComponent = profile.getComponent(ProfileMiningComponent.class);
         if (miningComponent == null) {
             return;
@@ -636,7 +634,7 @@ public final class PlayingListener implements Listener {
             return;
         }
 
-        final var limit = oreType.getOption().getValue();
+        final int limit = oreType.getOption().getValue();
         if (limit > 0 && this.getMinedAmount(miningComponent, oreType) >= limit) {
             if (oreType == OreType.DIAMOND) {
                 player.getInventory().addItem(new ItemStack(Material.GOLD_INGOT, 2));
@@ -695,7 +693,7 @@ public final class PlayingListener implements Listener {
                 && !this.ultraHardcore.gameService().ruleService().isRuleEnabled("leaves_waterlog");
     }
 
-    private boolean isDisabledItem(final ItemStack item) {
+    private boolean isDisabledItem(final @Nullable ItemStack item) {
         if (item == null) {
             return false;
         }
