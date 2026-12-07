@@ -5,9 +5,9 @@ import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import com.google.common.collect.Lists;
 import dev.kurai.uhc.event.defaults.sit.PlayerSitEvent;
@@ -53,7 +53,7 @@ public final class SitUtil {
                 0,
                 new Vector3d(0, 0, 0));
 
-        final var attachPacket = new WrapperPlayServerAttachEntity(player.getEntityId(), fakeEntity, false);
+        final var passengersPacket = new WrapperPlayServerSetPassengers(fakeEntity, new int[]{player.getEntityId()});
 
         final var metadata = Lists.<EntityData<?>>newArrayList();
         metadata.add(new EntityData<>(0, EntityDataTypes.BYTE, (byte) 0x20));
@@ -63,8 +63,8 @@ public final class SitUtil {
         final var playerManager = PacketEvents.getAPI().getPlayerManager();
         final var user = playerManager.getUser(player);
         user.sendPacket(spawnPacket);
-        user.sendPacket(attachPacket);
         user.sendPacket(metadataPacket);
+        user.sendPacket(passengersPacket);
 
         SEATS.put(player.getUniqueId(), fakeEntity);
 
@@ -90,11 +90,9 @@ public final class SitUtil {
         final var playerManager = PacketEvents.getAPI().getPlayerManager();
         final var user = playerManager.getUser(player);
 
-        final var detachPacket = new WrapperPlayServerAttachEntity(player.getEntityId(), -1, false);
-        user.sendPacket(detachPacket);
-
         final var seat = SEATS.remove(player.getUniqueId());
         if (seat != null) {
+            user.sendPacket(new WrapperPlayServerSetPassengers(seat, new int[0]));
             user.sendPacket(new WrapperPlayServerDestroyEntities(seat));
         }
     }
