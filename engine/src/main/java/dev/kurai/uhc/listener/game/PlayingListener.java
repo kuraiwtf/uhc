@@ -14,12 +14,9 @@ import dev.kurai.uhc.menu.rules.ore.OreType;
 import dev.kurai.uhc.menu.spectator.InventoryViewMenu;
 import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.profile.ProfileService;
+import dev.kurai.uhc.profile.action.OfflinePlayerAction;
 import dev.kurai.uhc.profile.component.*;
-import dev.kurai.uhc.util.CC;
-import dev.kurai.uhc.util.Ores;
-import dev.kurai.uhc.util.SitUtil;
-import dev.kurai.uhc.util.SpectatorVisibility;
-import dev.kurai.uhc.util.TimeUtil;
+import dev.kurai.uhc.util.*;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import io.papermc.paper.event.entity.EntityLungeEvent;
@@ -34,8 +31,8 @@ import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -475,18 +472,16 @@ public final class PlayingListener implements Listener {
         for (final var profile : this.ultraHardcore
                 .profileService()
                 .getProfiles(profile -> profile.findPlayer().isPresent())) {
-            final var component = profile.getComponent(OfflineActionComponent.class);
+            final OfflineActionComponent component = profile.getComponent(OfflineActionComponent.class);
             if (component == null) {
                 continue;
             }
 
-            final var poll = component.actions().poll();
-            if (poll == null) {
-                continue;
+            final OfflinePlayerAction polled = component.actions().poll();
+            if (polled != null) {
+                final var player = profile.getPlayer();
+                polled.onJoin(player);
             }
-
-            final var player = profile.getPlayer();
-            poll.onJoin(player);
         }
     }
 
@@ -503,17 +498,13 @@ public final class PlayingListener implements Listener {
             final var iterator = component.immunities().iterator();
             while (iterator.hasNext()) {
                 final var next = iterator.next();
-                if (next.timeLeft() < 0) {
-                    continue;
+                if (next.timeLeft() != Profile.INFINITE_IMMUNITY_TICKS) {
+                    next.timeLeft(next.timeLeft() - 1);
+
+                    if (next.timeLeft() <= 0) {
+                        iterator.remove();
+                    }
                 }
-
-                next.timeLeft(next.timeLeft() - 1);
-
-                if (next.timeLeft() > 0) {
-                    continue;
-                }
-
-                iterator.remove();
             }
         }
     }
@@ -525,11 +516,9 @@ public final class PlayingListener implements Listener {
         }
 
         final var profile = this.ultraHardcore.profileService().getOrCreateProfile(player);
-        if (!profile.hasDamageImmunity(event.getCause())) {
-            return;
+        if (profile.hasDamageImmunity(event.getCause())) {
+            event.setCancelled(true);
         }
-
-        event.setCancelled(true);
     }
 
     @EventHandler
@@ -554,8 +543,7 @@ public final class PlayingListener implements Listener {
         final ProfileService profileService = this.ultraHardcore.profileService();
         final Profile profile = profileService.getOrCreateProfile(player.getUniqueId());
 
-        if (!profile.spectating()
-                || !(event.getRightClicked() instanceof final Player target)) {
+        if (!profile.spectating() || !(event.getRightClicked() instanceof final Player target)) {
             return;
         }
 
