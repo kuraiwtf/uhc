@@ -6,8 +6,6 @@ import dev.kurai.uhc.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -36,15 +34,5 @@ public final class LogoutItem extends CustomItem {
         }
 
         player.kickPlayer("A bientôt");
-    }
-
-    @Override
-    public void onDrop(final Player player, final PlayerDropItemEvent event) {
-        event.setCancelled(true);
-    }
-
-    @Override
-    public void onInventoryClick(final Player player, final InventoryClickEvent event) {
-        event.setCancelled(true);
     }
 }

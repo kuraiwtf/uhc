@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 
 public abstract class CustomItem {
@@ -24,11 +25,21 @@ public abstract class CustomItem {
 
     public abstract ItemStack provideIcon(final Player player);
 
-    public void onInteract(final Player player, final PlayerInteractEvent event) {}
+    public void onHandSwitch(final Player player, final PlayerSwapHandItemsEvent event) {
+        event.setCancelled(true);
+    }
 
-    public void onInventoryClick(final Player player, final InventoryClickEvent event) {}
+    public void onInteract(final Player player, final PlayerInteractEvent event) {
+        event.setCancelled(true);
+    }
 
-    public void onDrop(final Player player, final PlayerDropItemEvent event) {}
+    public void onInventoryClick(final Player player, final InventoryClickEvent event) {
+        event.setCancelled(true);
+    }
+
+    public void onDrop(final Player player, final PlayerDropItemEvent event) {
+        event.setCancelled(true);
+    }
 
     public final String identifier() {
         return this.identifier;

@@ -6,8 +6,6 @@ import dev.kurai.uhc.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -40,15 +38,5 @@ public final class JumpItem extends CustomItem {
         }
 
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1f);
-    }
-
-    @Override
-    public void onDrop(final Player player, final PlayerDropItemEvent event) {
-        event.setCancelled(true);
-    }
-
-    @Override
-    public void onInventoryClick(final Player player, final InventoryClickEvent event) {
-        event.setCancelled(true);
     }
 }
