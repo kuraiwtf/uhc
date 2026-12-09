@@ -15,6 +15,7 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -51,7 +52,7 @@ public final class HostMCWhitelistProviderTask extends BukkitRunnable {
             connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
             connection.setRequestMethod("GET");
             connection.setRequestProperty("Authorization", this.authorization);
-            connection.setRequestProperty("User-Agent", "kurai-UHC-Engine/v1.0-dev");
+            connection.setRequestProperty("User-Agent", "kurai-UHC-Engine/v2.0-dev");
             connection.setConnectTimeout(2000);
             connection.setReadTimeout(2000);
 
@@ -107,10 +108,6 @@ public final class HostMCWhitelistProviderTask extends BukkitRunnable {
     }
 
     private void apply(final GameDataHostMC gameData) {
-        if (gameData.players() == null) {
-            return;
-        }
-
         for (final PlayerDataHostMC player : gameData.players()) {
             final UUID uniqueId = this.formatUniqueId(player.uniqueId());
             if (uniqueId == null) {
@@ -137,7 +134,7 @@ public final class HostMCWhitelistProviderTask extends BukkitRunnable {
         SpectatorVisibility.refresh(this.ultraHardcore);
     }
 
-    private UUID formatUniqueId(final String uniqueId) {
+    private @Nullable UUID formatUniqueId(final @Nullable String uniqueId) {
         if (uniqueId == null || uniqueId.isEmpty()) {
             return null;
         }
