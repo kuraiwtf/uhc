@@ -20,17 +20,14 @@ public final class GameRuleServiceImpl implements GameRuleService {
         this.rulesView = Collections.unmodifiableCollection(this.rules.values());
 
         this.addRule(
-                new GameRule("obsidian_trap", "Obsi Trap", ChatColor.LIGHT_PURPLE, new ItemStack(Material.OBSIDIAN)));
-        this.addRule(new GameRule("lava", "Lave", ChatColor.GOLD, new ItemStack(Material.LAVA_BUCKET)));
-        this.addRule(new GameRule("spectator", "Spectateurs", ChatColor.GREEN, new ItemStack(Material.ENDER_EYE)));
+                new GameRule("obsidian_trap", "Obsi Trap", ChatColor.LIGHT_PURPLE, ItemStack.of(Material.OBSIDIAN)));
+        this.addRule(new GameRule("lava", "Lave", ChatColor.GOLD, ItemStack.of(Material.LAVA_BUCKET)));
+        this.addRule(new GameRule("spectator", "Spectateurs", ChatColor.GREEN, ItemStack.of(Material.ENDER_EYE)));
         this.addRule(new GameRule("cross_bow", "Crossbow", ChatColor.GOLD, ItemStack.of(Material.CROSSBOW)));
         this.addRule(new GameRule("spear", "Lance", ChatColor.WHITE, ItemStack.of(Material.IRON_SPEAR)));
         this.addRule(new GameRule("mace", "Masse", ChatColor.LIGHT_PURPLE, ItemStack.of(Material.MACE)));
-
-        final GameRule leavesWaterlog =
-                new GameRule("leaves_waterlog", "Feuilles immergées", ChatColor.GREEN, ItemStack.of(Material.OAK_LEAVES));
-        leavesWaterlog.state(false);
-        this.addRule(leavesWaterlog);
+        this.addRule(new GameRule(
+                "leaves_waterlog", "Feuilles immergées", ChatColor.GREEN, ItemStack.of(Material.OAK_LEAVES), false));
     }
 
     @Override
