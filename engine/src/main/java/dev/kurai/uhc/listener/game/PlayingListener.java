@@ -158,8 +158,6 @@ public final class PlayingListener implements Listener {
     @EventHandler
     @SuppressWarnings("deprecation")
     public void onPlayerQuit(final PlayerQuitEvent event) {
-        event.quitMessage(empty());
-
         final Player player = event.getPlayer();
         final Profile profile = this.ultraHardcore.profileService().getOrCreateProfile(player);
         if (!profile.alive()) {
