@@ -3,7 +3,6 @@ kotlin = "2.2.20"
 shadow = "9.1.0"
 
 apollo-api = "1.3.0"
-apollo-wrapper = "0.0.1"
 
 paper-api = "26.2.build.+"
 
@@ -18,6 +17,8 @@ actionbar-api = "0.0.9"
 jackson = "2.18.3"
 
 fastutil = "8.5.19"
+
+i18n4j = "0.0.6"
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
@@ -44,5 +45,9 @@ jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-dat
 
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
 
+i18n4j = { module = "dev.kurai.i18n4j:i18n4j", version.ref = "i18n4j" }
+i18n4j-adventure = { module = "dev.kurai.i18n4j:extra-adventure", version.ref = "i18n4j" }
+
 [bundles]
 jackson = ["jackson-core", "jackson-databind", "jackson-annotations", "jackson-datatype-jdk8", "jackson-datatype-jsr310"]
+i18n4j = ["i18n4j", "i18n4j-adventure"]

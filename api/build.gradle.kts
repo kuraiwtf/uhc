@@ -13,6 +13,9 @@ val menuApiJar = file("../libs/MenuAPI-core-1.5.5.jar")
 
 dependencies {
   api(libs.bundles.jackson)
+  api(libs.bundles.i18n4j) {
+    exclude(group = "net.kyori")
+  }
   compileOnlyApi(libs.apollo.api)
   compileOnlyApi(files(menuApiJar))
   api(libs.entity.lib)

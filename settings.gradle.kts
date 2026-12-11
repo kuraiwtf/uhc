@@ -15,6 +15,15 @@ dependencyResolutionManagement {
         maven("https://hub.spigotmc.org/nexus/content/repositories/public/")
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
         maven("https://repo.j4c0b3y.net/public/")
+
+        maven {
+            name = "i18n4j"
+            url = uri("https://maven.pkg.github.com/kuraiwtf/i18n4j")
+            credentials {
+                username = providers.gradleProperty("githubActor").orNull ?: System.getenv("GITHUB_ACTOR")
+                password = providers.gradleProperty("githubPassword").orNull ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
     }
 }
 
