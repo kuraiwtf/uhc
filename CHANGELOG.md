@@ -1,5 +1,63 @@
 # Changelog
 
+## [2.0.0](https://github.com/kuraiwtf/uhc/compare/v1.20.0...v2.0.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to Paper 26.2
+
+### Features
+
+* add crossbow, spear and mace game rules ([575a4fa](https://github.com/kuraiwtf/uhc/commit/575a4fa6cc297170a0356f256c879425f1491d30))
+* add leaves waterlog game rule ([9e8b87e](https://github.com/kuraiwtf/uhc/commit/9e8b87e3af5997ba23f8b42d580c432d2b833e43))
+* add player language command and translate custom items ([d5c95a6](https://github.com/kuraiwtf/uhc/commit/d5c95a608bc8821ea084cc7db5dbd7840087b47a))
+* add player language selection command ([41709be](https://github.com/kuraiwtf/uhc/commit/41709be2a80c579b3d69db9ebdc3505a1170077e))
+* add player locale service and language listener ([08273e9](https://github.com/kuraiwtf/uhc/commit/08273e9d3cef8dfa0a4770efdafbf95f5539c75d))
+* add spectator player list menu ([600a4f9](https://github.com/kuraiwtf/uhc/commit/600a4f9c0d1967a37a074507cd39096047907a57))
+* add translation keys for i18n ([740ab83](https://github.com/kuraiwtf/uhc/commit/740ab831a9dd9751dfaf7e0608733d48c4997480))
+* add vein miner scenario ([8a928da](https://github.com/kuraiwtf/uhc/commit/8a928daf35ff1dd1f367c3c2aeae373ebf1b92e1))
+* allow game rules to start disabled ([665a3e3](https://github.com/kuraiwtf/uhc/commit/665a3e3273f75964ad2ee68e619d540a44de6215))
+* cancel custom item interactions by default ([dde6c86](https://github.com/kuraiwtf/uhc/commit/dde6c86d33bcea5a6aac4e5880abc974fb28436b))
+* generate uhc world with legacy terrain settings ([adcbd0f](https://github.com/kuraiwtf/uhc/commit/adcbd0f00df340465600c8f12619845860953249))
+* let death drops be modified before they spawn ([a819a46](https://github.com/kuraiwtf/uhc/commit/a819a46190b35a146bed03f94385fe58c6660d16))
+* load i18n4j translations from data folder ([ee732db](https://github.com/kuraiwtf/uhc/commit/ee732db87e40d127da9dad57e9d427f7501dfa16))
+* localize custom item icons per player locale ([efba1d7](https://github.com/kuraiwtf/uhc/commit/efba1d7fe9fc782c1f056066865c7365e02c15d7))
+* localize join and quit action bars per player ([82e175f](https://github.com/kuraiwtf/uhc/commit/82e175f988c3700f34b95f3e84ff552e0a692024))
+* lower initial border size max to 1500 ([860f579](https://github.com/kuraiwtf/uhc/commit/860f57926cf03163fc677710f6d1a69134b56c1f))
+* make buckets unstackable and sort ore limits by type ([f59fedd](https://github.com/kuraiwtf/uhc/commit/f59fedd88a9fde7e88f373f6879ebb3def4333d0))
+* migrate to Paper 26.2 ([c22dca1](https://github.com/kuraiwtf/uhc/commit/c22dca12b583c2fcb05831de0936bf5cad38a817))
+* protect spawn area from timber and fix hastey boys null recipe ([404fa1d](https://github.com/kuraiwtf/uhc/commit/404fa1d434aa7de5b96691d129d393ff64702378))
+* raise effect client duration to infinite ([a8c1fd2](https://github.com/kuraiwtf/uhc/commit/a8c1fd283fa2632db75ccd567c2a35810dded3f4))
+* restore legacy axe attack damage ([351eb89](https://github.com/kuraiwtf/uhc/commit/351eb895aadf308391646c39a3856bced49ce14c))
+* send join and quit messages through i18n ([ed64b2d](https://github.com/kuraiwtf/uhc/commit/ed64b2d4c4b69ee261b53ed5fc19344b3b84c6ec))
+* use SetPassengers packet for sit seats ([8761762](https://github.com/kuraiwtf/uhc/commit/8761762c8b8ab764a7554967f297d634d3bf1f40))
+
+
+### Bug Fixes
+
+* keep default quit message instead of clearing it ([b91cb00](https://github.com/kuraiwtf/uhc/commit/b91cb0057ce539e93e0a3c801490502729ff0c1a))
+* respawn players on the main thread before acting ([6fa8097](https://github.com/kuraiwtf/uhc/commit/6fa8097b8525c01e154e3aa925a7ae6afc5a133b))
+* tolerate missing HostMC player data and uuids ([a054945](https://github.com/kuraiwtf/uhc/commit/a05494560b49f16d59d01384239d92ef61fd698d))
+
+
+### Code Refactoring
+
+* drop plugin and preload state from WorldServiceImpl ([3468b3c](https://github.com/kuraiwtf/uhc/commit/3468b3c681b3760ec651ea3e967a80b6b94839fc))
+* drop unused plugin from PowerListener ([3aa8076](https://github.com/kuraiwtf/uhc/commit/3aa80764c57f929f040ff01f033c4012e749eec6))
+* look up glowing target from entity trace ([7334f51](https://github.com/kuraiwtf/uhc/commit/7334f51fb9da3b8d2b9e12cd0a3933885ac8aa33))
+* remove custom world generation and world preload ([e5cd963](https://github.com/kuraiwtf/uhc/commit/e5cd963591a8d773169b55007f1ad85311d037bf))
+* remove notch apple recipe ([8284786](https://github.com/kuraiwtf/uhc/commit/828478664c64d2031387d61cc54ebf2ef5e0af07))
+* remove preload button from configuration menu ([dd1e4eb](https://github.com/kuraiwtf/uhc/commit/dd1e4eb0ab402f70db475278d7798969e1b926b8))
+* remove unused target lookup helpers from GlobalUtil ([80868e1](https://github.com/kuraiwtf/uhc/commit/80868e16dd93e47491047d6563a45e966f6b130d))
+* rename CustomItem getters to record-style accessors ([0f55bb4](https://github.com/kuraiwtf/uhc/commit/0f55bb4814a581bcef2220170d97ce40e8f34af5))
+* simplify offline join and immunity checks in PlayingListener ([a8d5500](https://github.com/kuraiwtf/uhc/commit/a8d55000c8994197f45af9dd3982e5152dd07d92))
+* simplify power listener target and event handling ([2e49a7d](https://github.com/kuraiwtf/uhc/commit/2e49a7de73b280a1a19d4a3d754a478ccdff2248))
+* use Adventure components for menus, titles and scoreboard ([c3390e9](https://github.com/kuraiwtf/uhc/commit/c3390e91f23e7360c91abaf53c3ebdac2ed94652))
+* use Adventure messages and typed kick cause in PlayingListener ([69beabd](https://github.com/kuraiwtf/uhc/commit/69beabd77b2fcc9699c4bf3085d52eb25b3e768d))
+* use ItemStack.of for obsidian and spectator rules ([e4ce260](https://github.com/kuraiwtf/uhc/commit/e4ce26073acf9ce869f34112529a6841d759cba4))
+* use PacketEvents player manager and event callEvent in SitUtil ([64d2bc1](https://github.com/kuraiwtf/uhc/commit/64d2bc1c6e1ccfc8b6bd24af23f1f01b07b290f5))
+
 ## [1.20.0](https://github.com/kuraiwtf/uhc/compare/v1.19.0...v1.20.0) (2026-11-26)
 
 
