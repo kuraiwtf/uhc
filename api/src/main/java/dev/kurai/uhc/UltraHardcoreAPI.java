@@ -8,6 +8,7 @@ import dev.kurai.uhc.effect.EffectService;
 import dev.kurai.uhc.event.EventService;
 import dev.kurai.uhc.game.GameService;
 import dev.kurai.uhc.helpop.HelpOpService;
+import dev.kurai.uhc.i18n.LocaleService;
 import dev.kurai.uhc.item.ItemService;
 import dev.kurai.uhc.logger.LoggerService;
 import dev.kurai.uhc.module.service.ModuleService;
@@ -77,6 +78,8 @@ public abstract class UltraHardcoreAPI {
     public abstract HelpOpService helpOpService();
 
     public abstract ItemService itemService();
+
+    public abstract LocaleService localeService();
 
     public abstract LoggerService loggerService();
 

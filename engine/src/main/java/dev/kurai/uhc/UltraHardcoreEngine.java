@@ -9,8 +9,10 @@ import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
 import dev.kurai.i18n4j.provider.FileTranslationProviders;
 import java.io.File;
 import java.util.List;
+import java.util.Locale;
 import dev.kurai.uhc.command.CommandRegistrar;
 import dev.kurai.uhc.command.CommandRegistrarImpl;
+import dev.kurai.uhc.command.argument.builtin.uhc.LocaleArgumentResolver;
 import dev.kurai.uhc.command.argument.builtin.uhc.TimerArgumentResolver;
 import dev.kurai.uhc.command.defaults.*;
 import dev.kurai.uhc.effect.*;
@@ -24,6 +26,9 @@ import dev.kurai.uhc.game.enchantment.EnchantmentLimitListener;
 import dev.kurai.uhc.game.recipe.RecipeListener;
 import dev.kurai.uhc.helpop.HelpOpService;
 import dev.kurai.uhc.helpop.HelpOpServiceImpl;
+import dev.kurai.uhc.i18n.LocaleListener;
+import dev.kurai.uhc.i18n.LocaleService;
+import dev.kurai.uhc.i18n.LocaleServiceImpl;
 import dev.kurai.uhc.item.ItemService;
 import dev.kurai.uhc.item.ItemServiceImpl;
 import dev.kurai.uhc.listener.AccessListener;
@@ -89,7 +94,7 @@ import static org.bukkit.Material.*;
 public final class UltraHardcoreEngine extends UltraHardcoreAPI {
 
     private static final String TRANSLATIONS_DIRECTORY = "i18n";
-    private static final List<String> BUNDLED_TRANSLATIONS = List.of("fr_FR.json");
+    private static final List<String> BUNDLED_TRANSLATIONS = List.of("en_US.json", "fr_FR.json");
 
     private ActionbarService actionbarService;
     private CommandRegistrar commandRegistrar;
@@ -99,6 +104,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
     private GameService gameService;
     private HelpOpService helpOpService;
     private ItemService itemService;
+    private LocaleService localeService;
     private LoggerService loggerService;
     private ModuleService moduleService;
     private NicknameService nicknameService;
@@ -172,6 +178,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.tabListService = new TabListServiceImpl(this);
         this.translationStore = TranslationStore.translationStore();
         this.loadTranslations();
+        this.localeService = new LocaleServiceImpl(this.profileService, this.itemService, this.translationStore);
         this.whitelistService = new WhitelistServiceImpl();
         this.winService = new WinServiceImpl(this.profileService, this.teamService);
         this.worldService = new WorldServiceImpl();
@@ -185,6 +192,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                         this.gameService().hostService()),
                 new HelpOpCommand(this),
                 new HostCommand(this),
+                new LocaleCommand(this.localeService),
                 new ModerationCommands(this),
                 new ModuleCommands(this),
                 new PlayerCommands(this),
@@ -202,6 +210,9 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
                 .registerArgumentResolver(RoleMeta.class, new RoleDataArgumentResolver(this.moduleService));
+        this.commandRegistrar
+                .getArgumentResolverRegistrar()
+                .registerArgumentResolver(Locale.class, new LocaleArgumentResolver(this.localeService));
 
         final EventManager eventManager = PacketEvents.getAPI().getEventManager();
 
@@ -216,6 +227,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                 new AccessListener(this.gameService.hostService(), this.whitelistService),
                 new ChatListener(),
                 new ItemListener(this.itemService),
+                new LocaleListener(this.plugin, this.localeService),
                 new WaitingListener(this),
                 new EffectListener(effectPacketSender, this.profileService),
                 new RecipeListener(this.gameService.recipeService()),
