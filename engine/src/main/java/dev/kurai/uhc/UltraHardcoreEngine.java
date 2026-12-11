@@ -4,6 +4,11 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.EventManager;
 import dev.kurai.actionbar.ActionbarService;
 import dev.kurai.actionbar.update.configuration.ActionbarUpdateConfiguration;
+import dev.kurai.i18n4j.TranslationStore;
+import dev.kurai.i18n4j.adventure.BuiltinMiniMessageTranslator;
+import dev.kurai.i18n4j.provider.FileTranslationProviders;
+import java.io.File;
+import java.util.List;
 import dev.kurai.uhc.command.CommandRegistrar;
 import dev.kurai.uhc.command.CommandRegistrarImpl;
 import dev.kurai.uhc.command.argument.builtin.uhc.TimerArgumentResolver;
@@ -61,15 +66,19 @@ import dev.kurai.uhc.win.WinService;
 import dev.kurai.uhc.win.WinServiceImpl;
 import dev.kurai.uhc.world.WorldService;
 import dev.kurai.uhc.world.WorldServiceImpl;
+import lombok.AccessLevel;
 import lombok.Getter;
 import net.j4c0b3y.api.menu.MenuHandler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.translation.GlobalTranslator;
+import net.kyori.adventure.translation.Translator;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitScheduler;
 import pt.supercrafting.entity.EntityLib;
 
 import static net.kyori.adventure.text.Component.text;
@@ -78,6 +87,9 @@ import static org.bukkit.Material.*;
 
 @Getter
 public final class UltraHardcoreEngine extends UltraHardcoreAPI {
+
+    private static final String TRANSLATIONS_DIRECTORY = "i18n";
+    private static final List<String> BUNDLED_TRANSLATIONS = List.of("fr_FR.json");
 
     private ActionbarService actionbarService;
     private CommandRegistrar commandRegistrar;
@@ -96,11 +108,15 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
     private SkinService skinService;
     private TabListService tabListService;
     private TeamService teamService;
+    private TranslationStore translationStore;
     private WhitelistService whitelistService;
     private WinService winService;
     private WorldService worldService;
 
     private Location spawnLocation;
+
+    @Getter(AccessLevel.NONE)
+    private Translator translator;
 
     public UltraHardcoreEngine(final Plugin plugin) {
         super(plugin);
@@ -113,6 +129,9 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
 
     @Override
     public void onDisable() {
+        if (this.translator != null) {
+            GlobalTranslator.translator().removeSource(this.translator);
+        }
         destroy(this);
     }
 
@@ -151,6 +170,8 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.loggerService = new LoggerServiceImpl(this.profileService);
         this.skinService = new SkinServiceImpl(this.plugin, this.profileService);
         this.tabListService = new TabListServiceImpl(this);
+        this.translationStore = TranslationStore.translationStore();
+        this.loadTranslations();
         this.whitelistService = new WhitelistServiceImpl();
         this.winService = new WinServiceImpl(this.profileService, this.teamService);
         this.worldService = new WorldServiceImpl();
@@ -177,8 +198,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         final TimerService timerService = this.gameService.timerService();
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
-                .registerArgumentResolver(
-                        AbstractTimer.class, new TimerArgumentResolver(timerService));
+                .registerArgumentResolver(AbstractTimer.class, new TimerArgumentResolver(timerService));
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
                 .registerArgumentResolver(RoleMeta.class, new RoleDataArgumentResolver(this.moduleService));
@@ -202,16 +222,6 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                 new EnchantmentLimitListener(this.gameService.enchantmentLimitService()),
                 new TeamListener(this.teamService, this.moduleService));
 
-        Bukkit.getScheduler()
-                .runTaskTimer(this.plugin, new TabListUpdaterTask(this.tabListService), 0, 10L);
-
-        Bukkit.getScheduler()
-                .runTaskTimer(
-                        this.plugin,
-                        new TeamDisplayTask(this.profileService, this.teamService, this.moduleService),
-                        0,
-                        1L);
-
         InventoryConfiguration.INVENTORY_CONTENT_OPTION.setValue(new ItemStack[] {
             new ItemStack(BOOK, 7),
             new ItemStack(WATER_BUCKET),
@@ -220,21 +230,37 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         });
 
         timerService.registerTimers(
-                new InvincibilityTimer(this),
-                new PvPTimer(this),
-                new BorderTimer(this.worldService));
+                new InvincibilityTimer(this), new PvPTimer(this), new BorderTimer(this.worldService));
 
-        Bukkit.getScheduler().runTaskTimer(this.plugin, new EffectValidatorTask(this.profileService), 0, 5);
+        final BukkitScheduler scheduler = Bukkit.getScheduler();
+        scheduler.runTaskTimer(this.plugin, new TabListUpdaterTask(this.tabListService), 0, 10L);
+        scheduler.runTaskTimer(
+                this.plugin, new TeamDisplayTask(this.profileService, this.teamService, this.moduleService), 0, 1L);
+        scheduler.runTaskTimer(this.plugin, new EffectValidatorTask(this.profileService), 0, 5);
+        scheduler.runTaskTimer(
+                this.plugin, new CombatValidatorTask(this.profileService, this.gameService.combatService()), 0, 1L);
+        scheduler.runTaskTimer(
+                this.plugin, new EffectRefreshTask(effectPacketSender), 0, EffectRefreshTask.INTERVAL_TICKS);
 
-        Bukkit.getScheduler()
-                .runTaskTimer(
-                        this.plugin,
-                        new CombatValidatorTask(this.profileService, this.gameService.combatService()),
-                        0,
-                        1L);
+        this.translator = new BuiltinMiniMessageTranslator(this.translationStore);
+        GlobalTranslator.translator().addSource(this.translator);
+    }
 
-        Bukkit.getScheduler()
-                .runTaskTimer(
-                        this.plugin, new EffectRefreshTask(effectPacketSender), 0, EffectRefreshTask.INTERVAL_TICKS);
+    private void loadTranslations() {
+        final File directory = new File(this.plugin.getDataFolder(), TRANSLATIONS_DIRECTORY);
+        for (final String fileName : BUNDLED_TRANSLATIONS) {
+            if (!new File(directory, fileName).exists()) {
+                this.plugin.saveResource(TRANSLATIONS_DIRECTORY + '/' + fileName, false);
+            }
+        }
+
+        final File[] files = directory.listFiles();
+        if (files == null) {
+            return;
+        }
+
+        for (final File file : files) {
+            this.translationStore.insertMany(FileTranslationProviders.JSON.provideTranslations(file));
+        }
     }
 }
