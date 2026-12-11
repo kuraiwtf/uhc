@@ -8,5 +8,80 @@
     "key": "uhc.quit",
     "locale": "fr_FR",
     "content": "<red><arg:0></red> a quitté la partie. <dark_gray>(</dark_gray><red><arg:1></red><dark_gray>/</dark_gray><red><arg:2></red><dark_gray>)</dark_gray>"
+  },
+  {
+    "key": "uhc.item.configuration.name",
+    "locale": "fr_FR",
+    "content": "<red><b>Configurer la partie</b></red> <dark_gray>▪</dark_gray> <gray>Clic-Droit</gray>"
+  },
+  {
+    "key": "uhc.item.configuration.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Permet de configurer la partie.<newline>"
+  },
+  {
+    "key": "uhc.item.jump.name",
+    "locale": "fr_FR",
+    "content": "<dark_aqua><b>Jump</b></dark_aqua> <dark_gray>▪</dark_gray> <gray>Clic-Droit</gray>"
+  },
+  {
+    "key": "uhc.item.jump.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Permet de rejoindre le jump.<newline>"
+  },
+  {
+    "key": "uhc.item.logout.name",
+    "locale": "fr_FR",
+    "content": "<red><b>Quitter</b></red> <dark_gray>▪</dark_gray> <gray>Clic-Droit</gray>"
+  },
+  {
+    "key": "uhc.item.logout.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Permet de quitter la partie.<newline>"
+  },
+  {
+    "key": "uhc.item.player_spectator.name",
+    "locale": "fr_FR",
+    "content": "<aqua><b>Joueurs</b></aqua> <dark_gray>▪</dark_gray> <gray>Clic-Droit</gray>"
+  },
+  {
+    "key": "uhc.item.player_spectator.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Permet de voir les joueurs de la partie.<newline>"
+  },
+  {
+    "key": "uhc.item.scenario.name",
+    "locale": "fr_FR",
+    "content": "<green><b>Scénarios</b></green> <dark_gray>▪</dark_gray> <gray>Clic-Droit</gray>"
+  },
+  {
+    "key": "uhc.item.scenario.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Permet de voir les scénarios.<newline>"
+  },
+  {
+    "key": "uhc.command.lang.current",
+    "locale": "fr_FR",
+    "content": "Votre langue est <light_purple><arg:0></light_purple>."
+  },
+  {
+    "key": "uhc.command.lang.current.client",
+    "locale": "fr_FR",
+    "content": "Votre langue est <light_purple><arg:0></light_purple> <gray>(langue du jeu)</gray>."
+  },
+  {
+    "key": "uhc.command.lang.set",
+    "locale": "fr_FR",
+    "content": "Votre langue est maintenant <light_purple><arg:0></light_purple>."
+  },
+  {
+    "key": "uhc.command.lang.reset",
+    "locale": "fr_FR",
+    "content": "Vous utilisez à nouveau la langue de votre jeu <gray>(<arg:0>)</gray>."
+  },
+  {
+    "key": "uhc.command.lang.unknown",
+    "locale": "fr_FR",
+    "content": "<red>La langue <dark_red><arg:0></dark_red> n'est pas disponible.</red>"
   }
 ]
