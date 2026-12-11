@@ -4,8 +4,11 @@ import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.ecs.component.defaults.NameComponent;
 import dev.kurai.uhc.event.defaults.game.GameStartEvent;
 import dev.kurai.uhc.event.defaults.host.HostAccessUpdateEvent;
+import dev.kurai.uhc.i18n.LocaleService;
 import dev.kurai.uhc.item.CustomItem;
+import dev.kurai.uhc.item.ItemService;
 import dev.kurai.uhc.util.SpectatorVisibility;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -67,7 +70,7 @@ public final class WaitingListener implements Listener {
         profile.addComponent(new NameComponent(player.getName()));
 
         final Server server = player.getServer();
-        server.sendActionBar(translatable("uhc.join")
+        this.broadcastActionBar(server, translatable("uhc.join")
                 .arguments(player.name(), text(server.getOnlinePlayers().size()), text(server.getMaxPlayers())));
 
         for (final CustomItem item :
@@ -85,8 +88,15 @@ public final class WaitingListener implements Listener {
     public void onQuit(final PlayerQuitEvent event) {
         final Player player = event.getPlayer();
         final Server server = player.getServer();
-        server.sendActionBar(translatable("uhc.quit")
+        this.broadcastActionBar(server, translatable("uhc.quit")
                 .arguments(player.name(), text(server.getOnlinePlayers().size() - 1), text(server.getMaxPlayers())));
+    }
+
+    private void broadcastActionBar(final Server server, final Component message) {
+        final LocaleService localeService = this.ultraHardcore.localeService();
+        for (final Player online : server.getOnlinePlayers()) {
+            localeService.sendActionBar(online, message);
+        }
     }
 
     @EventHandler
@@ -112,10 +122,10 @@ public final class WaitingListener implements Listener {
     }
 
     private void setItem(final Player player, final int slot, final Class<? extends CustomItem> clazz) {
-        this.ultraHardcore
-                .itemService()
+        final ItemService itemService = this.ultraHardcore.itemService();
+        itemService
                 .findByClass(clazz)
-                .ifPresent(item -> player.getInventory().setItem(slot, item.provideIcon(player)));
+                .ifPresent(item -> player.getInventory().setItem(slot, itemService.createIcon(item, player)));
     }
 
     @EventHandler
