@@ -17,10 +17,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 
 import java.util.Collections;
+
+import static net.kyori.adventure.text.Component.empty;
 
 /**
  * @author Super_Crafting
@@ -74,6 +78,16 @@ public final class FixListener extends PacketListenerAbstract implements Listene
                 }
             }
         }
+    }
+
+    @EventHandler
+    public void onJoin(final PlayerJoinEvent event) {
+        event.joinMessage(empty());
+    }
+
+    @EventHandler
+    public void onQuit(final PlayerQuitEvent event) {
+        event.quitMessage(empty());
     }
 
     @EventHandler

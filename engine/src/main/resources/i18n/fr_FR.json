@@ -1,0 +1,12 @@
+[
+  {
+    "key": "uhc.join",
+    "locale": "fr_FR",
+    "content": "<green><arg:0></green> a rejoint la partie. <dark_gray>(</dark_gray><green><arg:1></green><dark_gray>/</dark_gray><green><arg:2></green><dark_gray>)</dark_gray>"
+  },
+  {
+    "key": "uhc.quit",
+    "locale": "fr_FR",
+    "content": "<red><arg:0></red> a quitté la partie. <dark_gray>(</dark_gray><red><arg:1></red><dark_gray>/</dark_gray><red><arg:2></red><dark_gray>)</dark_gray>"
+  }
+]

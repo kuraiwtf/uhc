@@ -6,10 +6,12 @@ import dev.kurai.uhc.event.defaults.game.GameStartEvent;
 import dev.kurai.uhc.event.defaults.host.HostAccessUpdateEvent;
 import dev.kurai.uhc.item.CustomItem;
 import dev.kurai.uhc.util.SpectatorVisibility;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.Server;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,16 +19,12 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
 
 import static net.kyori.adventure.text.Component.text;
-import static net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY;
-import static net.kyori.adventure.text.format.NamedTextColor.GREEN;
+import static net.kyori.adventure.text.Component.translatable;
 
 @NullMarked
 public final class WaitingListener implements Listener {
@@ -39,8 +37,7 @@ public final class WaitingListener implements Listener {
 
     @EventHandler
     public void onJoin(final PlayerJoinEvent event) {
-        event.setJoinMessage(null);
-        final var player = event.getPlayer();
+        final Player player = event.getPlayer();
         player.teleport(this.ultraHardcore.spawnLocation());
         player.setGameMode(GameMode.SURVIVAL);
         player.setFallDistance(0.0f);
@@ -50,7 +47,10 @@ public final class WaitingListener implements Listener {
         player.setSaturation(20f);
         player.setWalkSpeed(0.2F);
         player.setFallDistance(0f);
-        player.setMaxHealth(20f);
+        final AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(20);
+        }
         player.setHealth(20f);
         player.getInventory().setContents(new ItemStack[36]);
         player.getInventory().setArmorContents(new ItemStack[4]);
@@ -66,15 +66,9 @@ public final class WaitingListener implements Listener {
                         .formatted(profile.getName(), profile.getId().toString()));
         profile.addComponent(new NameComponent(player.getName()));
 
-        Bukkit.getServer()
-                .sendActionBar(text().append(text(player.getName(), GREEN))
-                        .append(text(" a rejoint la partie. "))
-                        .append(text('(', DARK_GRAY))
-                        .append(text(player.getServer().getOnlinePlayers().size(), GREEN, TextDecoration.BOLD))
-                        .append(text('/', DARK_GRAY))
-                        .append(text(player.getServer().getMaxPlayers(), GREEN))
-                        .append(text(')', DARK_GRAY))
-                        .build());
+        final Server server = player.getServer();
+        server.sendActionBar(translatable("uhc.join")
+                .arguments(player.name(), text(server.getOnlinePlayers().size()), text(server.getMaxPlayers())));
 
         for (final CustomItem item :
                 this.ultraHardcore.itemService().findAllBy(customItem -> !customItem.spectatorOnly())) {
@@ -85,6 +79,14 @@ public final class WaitingListener implements Listener {
         }
 
         SpectatorVisibility.refresh(this.ultraHardcore);
+    }
+
+    @EventHandler
+    public void onQuit(final PlayerQuitEvent event) {
+        final Player player = event.getPlayer();
+        final Server server = player.getServer();
+        server.sendActionBar(translatable("uhc.quit")
+                .arguments(player.name(), text(server.getOnlinePlayers().size() - 1), text(server.getMaxPlayers())));
     }
 
     @EventHandler
