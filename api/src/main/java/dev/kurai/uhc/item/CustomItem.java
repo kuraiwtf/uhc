@@ -1,5 +1,8 @@
 package dev.kurai.uhc.item;
 
+import dev.kurai.i18n4j.TranslationKey;
+import dev.kurai.uhc.i18n.TranslationKeys;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -7,23 +10,33 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
+
 public abstract class CustomItem {
 
-    private final String identifier;
+    public static final NamespacedKey IDENTIFIER_KEY = new NamespacedKey("uhc", "custom_item");
 
-    private final int slot;
+    protected final String identifier;
 
-    private final boolean hostOnly;
-    private final boolean spectatorOnly;
+    protected final int slot;
+
+    protected final boolean hostOnly;
+    protected final boolean spectatorOnly;
+
+    protected final TranslationKey translationKey;
 
     public CustomItem(final String identifier, final int slot, final boolean hostOnly, final boolean spectatorOnly) {
         this.identifier = identifier;
+
         this.slot = slot;
+
         this.hostOnly = hostOnly;
         this.spectatorOnly = spectatorOnly;
+
+        this.translationKey = TranslationKeys.ITEM_KEY.append(this.identifier);
     }
 
-    public abstract ItemStack provideIcon(final Player player);
+    public abstract ItemStack provideIcon(final Player player, final Locale locale);
 
     public void onHandSwitch(final Player player, final PlayerSwapHandItemsEvent event) {
         event.setCancelled(true);
@@ -55,5 +68,9 @@ public abstract class CustomItem {
 
     public final boolean spectatorOnly() {
         return this.spectatorOnly;
+    }
+
+    public final TranslationKey translationKey() {
+        return this.translationKey;
     }
 }

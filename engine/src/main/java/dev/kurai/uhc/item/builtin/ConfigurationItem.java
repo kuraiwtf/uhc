@@ -3,13 +3,15 @@ package dev.kurai.uhc.item.builtin;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.item.CustomItem;
 import dev.kurai.uhc.menu.ConfigurationMenu;
-import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
+
+import static net.kyori.adventure.text.Component.translatable;
 import static org.bukkit.event.block.Action.RIGHT_CLICK_AIR;
 import static org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK;
 
@@ -25,10 +27,10 @@ public final class ConfigurationItem extends CustomItem {
     }
 
     @Override
-    public ItemStack provideIcon(final Player player) {
+    public ItemStack provideIcon(final Player player, final Locale locale) {
         return new ItemBuilder(Material.COMPARATOR)
-                .name("&c&lConfigurer la partie&8 " + CC.SQUARE + "&7 Clic-Droit")
-                .lore("", "&7" + CC.BAR + "&f Permet de configurer la partie.", "")
+                .name(translatable(this.translationKey.append("name").key()), locale)
+                .lore(translatable(this.translationKey.append("lore").key()), locale)
                 .glowing(true)
                 .asItemStack();
     }

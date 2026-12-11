@@ -4,7 +4,6 @@ import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.item.CustomItem;
 import dev.kurai.uhc.menu.spectator.BuiltinPlayerListMenu;
 import dev.kurai.uhc.module.AbstractModule;
-import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import net.j4c0b3y.api.menu.Menu;
 import org.bukkit.Material;
@@ -12,20 +11,26 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
+
+import static net.kyori.adventure.text.Component.translatable;
+
 public final class PlayerSpectatorItem extends CustomItem {
+
+    private static final String IDENTIFIER = "player_spectator";
 
     private final UltraHardcoreAPI ultraHardcore;
 
     public PlayerSpectatorItem(final UltraHardcoreAPI ultraHardcore) {
-        super("player_spectator", 4, false, true);
+        super(IDENTIFIER, 4, false, true);
         this.ultraHardcore = ultraHardcore;
     }
 
     @Override
-    public ItemStack provideIcon(final Player player) {
+    public ItemStack provideIcon(final Player player, final Locale locale) {
         return new ItemBuilder(Material.COMPASS)
-                .name("&b&lJoueurs&8 " + CC.SQUARE + "&7 Clic-Droit")
-                .lore("", "&7" + CC.BAR + "&f Permet de voir les joueurs de la partie.", "")
+                .name(translatable(this.translationKey.append("name").key()), locale)
+                .lore(translatable(this.translationKey.append("lore").key()), locale)
                 .glowing(true)
                 .asItemStack();
     }

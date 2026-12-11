@@ -2,9 +2,11 @@ package dev.kurai.uhc.util;
 
 import com.google.common.collect.Lists;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
@@ -18,6 +20,7 @@ import org.jetbrains.annotations.Contract;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 
@@ -98,6 +101,10 @@ public final class ItemBuilder {
         return this.editMeta(meta -> meta.displayName(component.applyFallbackStyle(DEFAULT_STYLE)));
     }
 
+    public ItemBuilder name(final Component component, final Locale locale) {
+        return this.name(GlobalTranslator.render(component, locale));
+    }
+
     public ItemBuilder lore(final String... lines) {
         return this.lore(Arrays.asList(lines));
     }
@@ -133,6 +140,37 @@ public final class ItemBuilder {
         return this.editMeta(itemMeta -> itemMeta.lore(components.stream()
                 .map(component -> component.applyFallbackStyle(DEFAULT_STYLE))
                 .toList()));
+    }
+
+    public ItemBuilder lore(final Component component, final Locale locale) {
+        return this.lore(splitLines(GlobalTranslator.render(component, locale)));
+    }
+
+    private static List<Component> splitLines(final Component component) {
+        final List<TextComponent.Builder> lines = Lists.newArrayList(Component.text());
+        collectLines(component, Style.empty(), lines);
+        return lines.stream().<Component>map(TextComponent.Builder::build).toList();
+    }
+
+    private static void collectLines(final Component component, final Style parentStyle,
+                                     final List<TextComponent.Builder> lines) {
+        final Style style = parentStyle.merge(component.style());
+        if (component instanceof TextComponent text) {
+            final String[] parts = text.content().split("\n", -1);
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    lines.add(Component.text());
+                }
+                if (!parts[i].isEmpty()) {
+                    lines.getLast().append(Component.text(parts[i], style));
+                }
+            }
+        } else {
+            lines.getLast().append(component.children(List.of()).style(style));
+        }
+        for (final Component child : component.children()) {
+            collectLines(child, style, lines);
+        }
     }
 
     public ItemBuilder unbreakable(final boolean unbreakable) {

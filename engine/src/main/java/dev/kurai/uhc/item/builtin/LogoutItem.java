@@ -1,13 +1,16 @@
 package dev.kurai.uhc.item.builtin;
 
 import dev.kurai.uhc.item.CustomItem;
-import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Locale;
+
+import static net.kyori.adventure.text.Component.translatable;
 
 public final class LogoutItem extends CustomItem {
 
@@ -18,10 +21,10 @@ public final class LogoutItem extends CustomItem {
     }
 
     @Override
-    public ItemStack provideIcon(final Player player) {
+    public ItemStack provideIcon(final Player player, final Locale locale) {
         return new ItemBuilder(Material.DARK_OAK_DOOR)
-                .name("&c&lQuitter&8 " + CC.SQUARE + " &7Clic-Droit")
-                .lore("", "&7" + CC.BAR + "&f Permet de quitter la partie.", "")
+                .name(translatable(this.translationKey.append("name").key()), locale)
+                .lore(translatable(this.translationKey.append("lore").key()), locale)
                 .glowing(true)
                 .asItemStack();
     }

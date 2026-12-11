@@ -141,7 +141,7 @@ public final class DeathServiceImpl implements DeathService {
             inventory.setArmorContents(new ItemStack[4]);
 
             for (final CustomItem item : this.ultraHardcore.itemService().findAllBySpectatorOnly()) {
-                inventory.setItem(item.slot(), item.provideIcon(player));
+                inventory.setItem(item.slot(), this.ultraHardcore.itemService().createIcon(item, player));
             }
 
             player.setGameMode(GameMode.SPECTATOR);

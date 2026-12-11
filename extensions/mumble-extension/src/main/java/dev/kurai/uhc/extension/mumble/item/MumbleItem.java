@@ -14,6 +14,8 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
+
 public final class MumbleItem extends CustomItem {
 
   private final MumbleExtension extension;
@@ -24,7 +26,7 @@ public final class MumbleItem extends CustomItem {
   }
 
   @Override
-  public ItemStack provideIcon(final Player player) {
+  public ItemStack provideIcon(final Player player, final Locale locale) {
     return new ItemBuilder(Material.IRON_INGOT)
         .name("&b&lMumble&8 " + CC.SQUARE + "&7 Clic-Droit")
         .glowing(true)

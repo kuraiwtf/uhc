@@ -32,7 +32,7 @@ public final class ItemListener implements Listener {
             return;
         }
 
-        this.itemService.findByIcon(player, item).ifPresent(customItem -> customItem.onHandSwitch(player, event));
+        this.itemService.findByIcon(item).ifPresent(customItem -> customItem.onHandSwitch(player, event));
     }
 
     @EventHandler
@@ -43,7 +43,7 @@ public final class ItemListener implements Listener {
 
         final var player = event.getPlayer();
         this.itemService
-                .findByIcon(player, event.getItem())
+                .findByIcon(event.getItem())
                 .ifPresent(customItem -> customItem.onInteract(player, event));
     }
 
@@ -51,7 +51,7 @@ public final class ItemListener implements Listener {
     public void onDrop(final PlayerDropItemEvent event) {
         final var player = event.getPlayer();
         this.itemService
-                .findByIcon(player, event.getItemDrop().getItemStack())
+                .findByIcon(event.getItemDrop().getItemStack())
                 .ifPresent(customItem -> customItem.onDrop(player, event));
     }
 
@@ -66,6 +66,6 @@ public final class ItemListener implements Listener {
             return;
         }
 
-        this.itemService.findByIcon(player, item).ifPresent(customItem -> customItem.onInventoryClick(player, event));
+        this.itemService.findByIcon(item).ifPresent(customItem -> customItem.onInventoryClick(player, event));
     }
 }

@@ -49,7 +49,11 @@ public interface ItemService {
 
     Optional<CustomItem> findByIdentifier(final String identifier);
 
-    Optional<CustomItem> findByIcon(final Player player, final ItemStack icon);
+    Optional<CustomItem> findByIcon(final ItemStack icon);
+
+    ItemStack createIcon(final CustomItem item, final Player player);
+
+    void refreshItems(final Player player);
 
     <T extends CustomItem> Optional<T> findByClass(final Class<T> clazz);
 }
