@@ -36,7 +36,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -49,14 +48,12 @@ public final class PowerListener extends PacketListenerAbstract implements Liste
 
     private final ProfileService profileService;
     private final ModuleService moduleService;
-    private final Plugin plugin;
 
     private final Map<Integer, UUID> entityOwners = new ConcurrentHashMap<>();
 
-    public PowerListener(final ProfileService profileService, final ModuleService moduleService, final Plugin plugin) {
+    public PowerListener(final ProfileService profileService, final ModuleService moduleService) {
         this.profileService = profileService;
         this.moduleService = moduleService;
-        this.plugin = plugin;
 
         for (final Player online : Bukkit.getOnlinePlayers()) {
             this.entityOwners.put(online.getEntityId(), online.getUniqueId());

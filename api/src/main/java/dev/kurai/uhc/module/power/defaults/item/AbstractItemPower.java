@@ -59,6 +59,6 @@ public abstract class AbstractItemPower extends AbstractPower {
     }
 
     public final boolean hasPowerInHand(final Player player) {
-        return this.isSimilar(player.getItemInHand());
+        return this.isSimilar(player.getInventory().getItemInMainHand());
     }
 }

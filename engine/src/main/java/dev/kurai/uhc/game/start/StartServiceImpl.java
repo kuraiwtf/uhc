@@ -123,7 +123,7 @@ public final class StartServiceImpl implements StartService {
         final Plugin plugin = this.ultraHardcore.plugin();
         final ProfileService profileService = this.ultraHardcore.profileService();
         final PowerListener powerListener =
-                new PowerListener(profileService, this.ultraHardcore.moduleService(), plugin);
+                new PowerListener(profileService, this.ultraHardcore.moduleService());
         eventService.registerListeners(
                 new PlayingListener(this.ultraHardcore), new SpectatorListener(this.ultraHardcore), powerListener);
 
