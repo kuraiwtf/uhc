@@ -17,13 +17,23 @@ public final class GameRule implements Identifiable<String>, Nameable<String> {
     private boolean state;
 
     public GameRule(final String identifier, final String name, final ChatColor color, final ItemStack icon) {
+        this(identifier, name, color, icon, true);
+    }
+
+    public GameRule(
+            final String identifier,
+            final String name,
+            final ChatColor color,
+            final ItemStack icon,
+            final boolean state) {
         this.identifier = identifier;
         this.name = name;
 
         this.color = color;
+
         this.icon = icon;
 
-        this.state = true;
+        this.state = state;
     }
 
     @Override
