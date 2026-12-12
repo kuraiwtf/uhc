@@ -13,7 +13,6 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class HasteyBoysScenario extends AbstractScenario implements Listener {
 
@@ -29,12 +28,6 @@ public final class HasteyBoysScenario extends AbstractScenario implements Listen
 
     public HasteyBoysScenario(final UltraHardcoreAPI ultraHardcore) {
         super("hastey_boys", "Hastey Boys", ultraHardcore, ScenarioCategory.MINING);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList(
-                "Les outils fabriqués sont enchantés", "§bEfficacité III§r ainsi que§b Solidité III§r.");
     }
 
     @Override

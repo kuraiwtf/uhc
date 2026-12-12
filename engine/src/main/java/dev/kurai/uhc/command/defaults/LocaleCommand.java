@@ -6,13 +6,13 @@ import dev.kurai.uhc.command.annotation.DefaultCommand;
 import dev.kurai.uhc.command.annotation.SubCommand;
 import dev.kurai.uhc.command.argument.annotation.Argument;
 import dev.kurai.uhc.i18n.LocaleService;
+import dev.kurai.uhc.profile.ProfileService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
-import static dev.kurai.uhc.util.CC.prefix;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.translatable;
 
@@ -20,9 +20,11 @@ import static net.kyori.adventure.text.Component.translatable;
 public final class LocaleCommand {
 
     private final LocaleService localeService;
+    private final ProfileService profileService;
 
-    public LocaleCommand(final LocaleService localeService) {
+    public LocaleCommand(final LocaleService localeService, final ProfileService profileService) {
         this.localeService = localeService;
+        this.profileService = profileService;
     }
 
     @DefaultCommand
@@ -50,6 +52,6 @@ public final class LocaleCommand {
     }
 
     private void send(final Player player, final Component message) {
-        this.localeService.sendMessage(player, prefix().append(message).build());
+        this.profileService.getOrCreateProfile(player).sendMessage(message);
     }
 }

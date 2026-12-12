@@ -1,6 +1,5 @@
 package dev.kurai.uhc.game.scenario.defaults;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
@@ -54,11 +53,6 @@ public final class CobblestoneOnlyScenario extends AbstractScenario implements L
                 block.setType(COBBLESTONE, false);
             }
         }
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("Les variantes de pierre", "sont§c désactivées§r.");
     }
 
     @Override

@@ -1,5 +1,10 @@
 [
   {
+    "key": "uhc.prefix",
+    "locale": "fr_FR",
+    "content": "<yellow><b>UHC</b></yellow> <gray><b>❘</b></gray>"
+  },
+  {
     "key": "uhc.join",
     "locale": "fr_FR",
     "content": "<green><arg:0></green> a rejoint la partie. <dark_gray>(</dark_gray><green><arg:1></green><dark_gray>/</dark_gray><green><arg:2></green><dark_gray>)</dark_gray>"
@@ -62,26 +67,191 @@
   {
     "key": "uhc.command.lang.current",
     "locale": "fr_FR",
-    "content": "Votre langue est <light_purple><arg:0></light_purple>."
+    "content": "<lang:uhc.prefix> Votre langue est <light_purple><arg:0></light_purple>."
   },
   {
     "key": "uhc.command.lang.current.client",
     "locale": "fr_FR",
-    "content": "Votre langue est <light_purple><arg:0></light_purple> <gray>(langue du jeu)</gray>."
+    "content": "<lang:uhc.prefix> Votre langue est <light_purple><arg:0></light_purple> <gray>(langue du jeu)</gray>."
   },
   {
     "key": "uhc.command.lang.set",
     "locale": "fr_FR",
-    "content": "Votre langue est maintenant <light_purple><arg:0></light_purple>."
+    "content": "<lang:uhc.prefix> Votre langue est maintenant <light_purple><arg:0></light_purple>."
   },
   {
     "key": "uhc.command.lang.reset",
     "locale": "fr_FR",
-    "content": "Vous utilisez à nouveau la langue de votre jeu <gray>(<arg:0>)</gray>."
+    "content": "<lang:uhc.prefix> Vous utilisez à nouveau la langue de votre jeu <gray>(<arg:0>)</gray>."
   },
   {
     "key": "uhc.command.lang.unknown",
     "locale": "fr_FR",
-    "content": "<red>La langue <dark_red><arg:0></dark_red> n'est pas disponible.</red>"
+    "content": "<lang:uhc.prefix> <red>La langue <dark_red><arg:0></dark_red> n'est pas disponible.</red>"
+  },
+  {
+    "key": "uhc.scenario.category.combat",
+    "locale": "fr_FR",
+    "content": "Combat"
+  },
+  {
+    "key": "uhc.scenario.category.gameplay",
+    "locale": "fr_FR",
+    "content": "Gameplay"
+  },
+  {
+    "key": "uhc.scenario.category.mining",
+    "locale": "fr_FR",
+    "content": "Minage"
+  },
+  {
+    "key": "uhc.scenario.category.utility",
+    "locale": "fr_FR",
+    "content": "Utilitaire"
+  },
+  {
+    "key": "uhc.scenario.armor_replace.description",
+    "locale": "fr_FR",
+    "content": "Effectuer un Clic-Droit avec une<newline>   pièce d'armure la remplace."
+  },
+  {
+    "key": "uhc.scenario.bats.description",
+    "locale": "fr_FR",
+    "content": "Les chauves-souris ont une chance de vous<newline>   tuer ou donner une pomme en or à leur mort."
+  },
+  {
+    "key": "uhc.scenario.beta_zombie.description",
+    "locale": "fr_FR",
+    "content": "Les Zombies ont une chance de<newline>   faire tomber des plumes à leur mort."
+  },
+  {
+    "key": "uhc.scenario.cobblestone_only.description",
+    "locale": "fr_FR",
+    "content": "Les variantes de pierre<newline>   sont <red>désactivées</red>."
+  },
+  {
+    "key": "uhc.scenario.cut_clean.description",
+    "locale": "fr_FR",
+    "content": "La viande et les minerais<newline>   sont cuits automatiquement."
+  },
+  {
+    "key": "uhc.scenario.hastey_boys.description",
+    "locale": "fr_FR",
+    "content": "Les outils fabriqués sont enchantés<newline>   <aqua>Efficacité III</aqua> ainsi que <aqua>Solidité III</aqua>."
+  },
+  {
+    "key": "uhc.scenario.melee_fun.description",
+    "locale": "fr_FR",
+    "content": "Le délai des coups est supprimé."
+  },
+  {
+    "key": "uhc.scenario.no_fall.description",
+    "locale": "fr_FR",
+    "content": "Les dégâts de chute sont annulés."
+  },
+  {
+    "key": "uhc.scenario.no_food.description",
+    "locale": "fr_FR",
+    "content": "La nourriture est supprimée."
+  },
+  {
+    "key": "uhc.scenario.safe_miners.description",
+    "locale": "fr_FR",
+    "content": "Les dégâts sont annulés<newline>   en dessous de la couche 40."
+  },
+  {
+    "key": "uhc.scenario.timber.description",
+    "locale": "fr_FR",
+    "content": "Les arbres tombent automatiquement."
+  },
+  {
+    "key": "uhc.scenario.unbreakable.description",
+    "locale": "fr_FR",
+    "content": "Les objets deviennent incassables."
+  },
+  {
+    "key": "uhc.scenario.vein_miner.description",
+    "locale": "fr_FR",
+    "content": "Les filons de minerais sont<newline>   minés d'un seul coup."
+  },
+  {
+    "key": "uhc.scenario.visible_effect.description",
+    "locale": "fr_FR",
+    "content": "Les valeurs des effets sont<newline>   visibles dans la liste des joueurs."
+  },
+  {
+    "key": "uhc.menu.scenario.title",
+    "locale": "fr_FR",
+    "content": "Scénarios"
+  },
+  {
+    "key": "uhc.menu.scenario.lore",
+    "locale": "fr_FR",
+    "content": "<newline><green>▎</green> <b>Informations</b><newline><green> ▪</green> Catégorie: <arg:0><newline><green> ▪</green> Statut: <arg:1><newline><newline><green>▎</green> <b>Description</b><newline><green> ▪</green> <arg:2><newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.lore.actions",
+    "locale": "fr_FR",
+    "content": "<green>▎</green> <b>Actions</b><newline><green> ▪</green> Clic: <arg:0> le scénario.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.status.enabled",
+    "locale": "fr_FR",
+    "content": "<green>Activé</green>"
+  },
+  {
+    "key": "uhc.menu.scenario.status.disabled",
+    "locale": "fr_FR",
+    "content": "<red>Désactivé</red>"
+  },
+  {
+    "key": "uhc.menu.scenario.action.enable",
+    "locale": "fr_FR",
+    "content": "<green>Activer</green>"
+  },
+  {
+    "key": "uhc.menu.scenario.action.disable",
+    "locale": "fr_FR",
+    "content": "<red>Désactiver</red>"
+  },
+  {
+    "key": "uhc.menu.scenario.empty.name",
+    "locale": "fr_FR",
+    "content": "<red><b>Aucun scénario activé</b></red>"
+  },
+  {
+    "key": "uhc.menu.scenario.empty.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Aucun scénario n'est actif.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.no_active.name",
+    "locale": "fr_FR",
+    "content": "<red><b>Aucun scénario actif</b></red>"
+  },
+  {
+    "key": "uhc.menu.scenario.no_active.lore",
+    "locale": "fr_FR",
+    "content": "<newline><gray>❘</gray> Aucun scénario n'est<newline>  actuellement <red>actif</red>.<newline><newline><gray>❘</gray> Désactivez le filtre pour<newline>  voir tous les scénarios.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.name",
+    "locale": "fr_FR",
+    "content": "<green><b>Filtre</b></green>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.lore",
+    "locale": "fr_FR",
+    "content": "<newline><green> ▪</green> Statut: <arg:0><newline><newline><gray>❘</gray> Permet de basculer l'affichage<newline>  entre <green>tous</green> les scénarios et<newline>  uniquement les <green>scénarios actifs</green>.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.active",
+    "locale": "fr_FR",
+    "content": "<green><b>Actifs uniquement</b></green>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.all",
+    "locale": "fr_FR",
+    "content": "<gray><b>Tous</b></gray>"
   }
 ]

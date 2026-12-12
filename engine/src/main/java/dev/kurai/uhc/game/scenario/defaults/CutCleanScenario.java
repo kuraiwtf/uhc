@@ -1,6 +1,5 @@
 package dev.kurai.uhc.game.scenario.defaults;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
@@ -15,7 +14,6 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -27,11 +25,6 @@ public final class CutCleanScenario extends AbstractScenario implements Listener
             Set.of(EntityType.COW, EntityType.PIG, EntityType.CHICKEN, EntityType.SHEEP, EntityType.RABBIT);
     public CutCleanScenario(final UltraHardcoreAPI ultraHardcore) {
         super("cut_clean", "Cut Clean", ultraHardcore, ScenarioCategory.MINING);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("La viande et les minerais", "sont cuits automatiquement.");
     }
 
     @Override

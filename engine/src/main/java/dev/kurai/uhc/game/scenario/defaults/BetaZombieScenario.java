@@ -1,6 +1,5 @@
 package dev.kurai.uhc.game.scenario.defaults;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
@@ -13,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class BetaZombieScenario extends AbstractScenario implements Listener {
@@ -24,11 +22,6 @@ public final class BetaZombieScenario extends AbstractScenario implements Listen
     public BetaZombieScenario(final UltraHardcoreAPI ultraHardcore) {
         super("beta_zombie", "Beta Zombie", ultraHardcore, ScenarioCategory.GAMEPLAY);
         this.registerConfiguration(RATE_CONFIGURATION);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("Les Zombies ont une chance de", "faire tomber des plumes à leur mort.");
     }
 
     @Override

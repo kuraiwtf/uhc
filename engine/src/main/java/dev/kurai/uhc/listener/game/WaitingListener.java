@@ -4,9 +4,9 @@ import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.ecs.component.defaults.NameComponent;
 import dev.kurai.uhc.event.defaults.game.GameStartEvent;
 import dev.kurai.uhc.event.defaults.host.HostAccessUpdateEvent;
-import dev.kurai.uhc.i18n.LocaleService;
 import dev.kurai.uhc.item.CustomItem;
 import dev.kurai.uhc.item.ItemService;
+import dev.kurai.uhc.profile.ProfileService;
 import dev.kurai.uhc.util.SpectatorVisibility;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -93,9 +93,9 @@ public final class WaitingListener implements Listener {
     }
 
     private void broadcastActionBar(final Server server, final Component message) {
-        final LocaleService localeService = this.ultraHardcore.localeService();
+        final ProfileService profileService = this.ultraHardcore.profileService();
         for (final Player online : server.getOnlinePlayers()) {
-            localeService.sendActionBar(online, message);
+            profileService.getOrCreateProfile(online).sendActionBar(message);
         }
     }
 

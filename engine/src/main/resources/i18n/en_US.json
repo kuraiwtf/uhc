@@ -1,5 +1,10 @@
 [
   {
+    "key": "uhc.prefix",
+    "locale": "en_US",
+    "content": "<yellow><b>UHC</b></yellow> <gray><b>❘</b></gray>"
+  },
+  {
     "key": "uhc.join",
     "locale": "en_US",
     "content": "<green><arg:0></green> joined the game. <dark_gray>(</dark_gray><green><arg:1></green><dark_gray>/</dark_gray><green><arg:2></green><dark_gray>)</dark_gray>"
@@ -62,26 +67,191 @@
   {
     "key": "uhc.command.lang.current",
     "locale": "en_US",
-    "content": "Your language is <light_purple><arg:0></light_purple>."
+    "content": "<lang:uhc.prefix> Your language is <light_purple><arg:0></light_purple>."
   },
   {
     "key": "uhc.command.lang.current.client",
     "locale": "en_US",
-    "content": "Your language is <light_purple><arg:0></light_purple> <gray>(game language)</gray>."
+    "content": "<lang:uhc.prefix> Your language is <light_purple><arg:0></light_purple> <gray>(game language)</gray>."
   },
   {
     "key": "uhc.command.lang.set",
     "locale": "en_US",
-    "content": "Your language is now <light_purple><arg:0></light_purple>."
+    "content": "<lang:uhc.prefix> Your language is now <light_purple><arg:0></light_purple>."
   },
   {
     "key": "uhc.command.lang.reset",
     "locale": "en_US",
-    "content": "You are using your game language again <gray>(<arg:0>)</gray>."
+    "content": "<lang:uhc.prefix> You are using your game language again <gray>(<arg:0>)</gray>."
   },
   {
     "key": "uhc.command.lang.unknown",
     "locale": "en_US",
-    "content": "<red>The language <dark_red><arg:0></dark_red> is not available.</red>"
+    "content": "<lang:uhc.prefix> <red>The language <dark_red><arg:0></dark_red> is not available.</red>"
+  },
+  {
+    "key": "uhc.scenario.category.combat",
+    "locale": "en_US",
+    "content": "Combat"
+  },
+  {
+    "key": "uhc.scenario.category.gameplay",
+    "locale": "en_US",
+    "content": "Gameplay"
+  },
+  {
+    "key": "uhc.scenario.category.mining",
+    "locale": "en_US",
+    "content": "Mining"
+  },
+  {
+    "key": "uhc.scenario.category.utility",
+    "locale": "en_US",
+    "content": "Utility"
+  },
+  {
+    "key": "uhc.scenario.armor_replace.description",
+    "locale": "en_US",
+    "content": "Right-Clicking with a piece<newline>   of armor replaces it."
+  },
+  {
+    "key": "uhc.scenario.bats.description",
+    "locale": "en_US",
+    "content": "Bats have a chance to either kill you<newline>   or drop a golden apple on death."
+  },
+  {
+    "key": "uhc.scenario.beta_zombie.description",
+    "locale": "en_US",
+    "content": "Zombies have a chance to<newline>   drop feathers on death."
+  },
+  {
+    "key": "uhc.scenario.cobblestone_only.description",
+    "locale": "en_US",
+    "content": "Stone variants<newline>   are <red>disabled</red>."
+  },
+  {
+    "key": "uhc.scenario.cut_clean.description",
+    "locale": "en_US",
+    "content": "Meat and ores are<newline>   smelted automatically."
+  },
+  {
+    "key": "uhc.scenario.hastey_boys.description",
+    "locale": "en_US",
+    "content": "Crafted tools are enchanted with<newline>   <aqua>Efficiency III</aqua> and <aqua>Unbreaking III</aqua>."
+  },
+  {
+    "key": "uhc.scenario.melee_fun.description",
+    "locale": "en_US",
+    "content": "The attack cooldown is removed."
+  },
+  {
+    "key": "uhc.scenario.no_fall.description",
+    "locale": "en_US",
+    "content": "Fall damage is cancelled."
+  },
+  {
+    "key": "uhc.scenario.no_food.description",
+    "locale": "en_US",
+    "content": "Hunger is disabled."
+  },
+  {
+    "key": "uhc.scenario.safe_miners.description",
+    "locale": "en_US",
+    "content": "Damage is cancelled<newline>   below layer 40."
+  },
+  {
+    "key": "uhc.scenario.timber.description",
+    "locale": "en_US",
+    "content": "Trees fall down automatically."
+  },
+  {
+    "key": "uhc.scenario.unbreakable.description",
+    "locale": "en_US",
+    "content": "Items become unbreakable."
+  },
+  {
+    "key": "uhc.scenario.vein_miner.description",
+    "locale": "en_US",
+    "content": "Ore veins are mined<newline>   all at once."
+  },
+  {
+    "key": "uhc.scenario.visible_effect.description",
+    "locale": "en_US",
+    "content": "Effect levels are shown<newline>   in the player list."
+  },
+  {
+    "key": "uhc.menu.scenario.title",
+    "locale": "en_US",
+    "content": "Scenarios"
+  },
+  {
+    "key": "uhc.menu.scenario.lore",
+    "locale": "en_US",
+    "content": "<newline><green>▎</green> <b>Information</b><newline><green> ▪</green> Category: <arg:0><newline><green> ▪</green> Status: <arg:1><newline><newline><green>▎</green> <b>Description</b><newline><green> ▪</green> <arg:2><newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.lore.actions",
+    "locale": "en_US",
+    "content": "<green>▎</green> <b>Actions</b><newline><green> ▪</green> Click: <arg:0> the scenario.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.status.enabled",
+    "locale": "en_US",
+    "content": "<green>Enabled</green>"
+  },
+  {
+    "key": "uhc.menu.scenario.status.disabled",
+    "locale": "en_US",
+    "content": "<red>Disabled</red>"
+  },
+  {
+    "key": "uhc.menu.scenario.action.enable",
+    "locale": "en_US",
+    "content": "<green>Enable</green>"
+  },
+  {
+    "key": "uhc.menu.scenario.action.disable",
+    "locale": "en_US",
+    "content": "<red>Disable</red>"
+  },
+  {
+    "key": "uhc.menu.scenario.empty.name",
+    "locale": "en_US",
+    "content": "<red><b>No scenario enabled</b></red>"
+  },
+  {
+    "key": "uhc.menu.scenario.empty.lore",
+    "locale": "en_US",
+    "content": "<newline><gray>❘</gray> No scenario is enabled.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.no_active.name",
+    "locale": "en_US",
+    "content": "<red><b>No active scenario</b></red>"
+  },
+  {
+    "key": "uhc.menu.scenario.no_active.lore",
+    "locale": "en_US",
+    "content": "<newline><gray>❘</gray> No scenario is<newline>  currently <red>active</red>.<newline><newline><gray>❘</gray> Disable the filter to<newline>  see every scenario.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.name",
+    "locale": "en_US",
+    "content": "<green><b>Filter</b></green>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.lore",
+    "locale": "en_US",
+    "content": "<newline><green> ▪</green> Status: <arg:0><newline><newline><gray>❘</gray> Toggles the display between<newline>  <green>all</green> scenarios and only<newline>  <green>active scenarios</green>.<newline>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.active",
+    "locale": "en_US",
+    "content": "<green><b>Active only</b></green>"
+  },
+  {
+    "key": "uhc.menu.scenario.filter.all",
+    "locale": "en_US",
+    "content": "<gray><b>All</b></gray>"
   }
 ]

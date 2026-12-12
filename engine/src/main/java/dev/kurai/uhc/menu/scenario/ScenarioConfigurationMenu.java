@@ -1,5 +1,6 @@
 package dev.kurai.uhc.menu.scenario;
 
+import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.event.EventService;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioService;
@@ -22,9 +23,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
-import static dev.kurai.uhc.util.CC.BAR;
-import static dev.kurai.uhc.util.CC.SQUARE;
+import static net.kyori.adventure.text.Component.translatable;
 
 public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
@@ -32,13 +33,15 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
     private final EventService eventService;
     private final ScenarioService scenarioService;
+    private final Locale locale;
     private boolean filterActiveOnly = false;
 
     public ScenarioConfigurationMenu(
             final Player player, final EventService eventService, final ScenarioService scenarioService) {
-        super("Scénarios", MenuSize.FIVE, player);
+        super("uhc.menu.scenario.title", MenuSize.FIVE, player);
         this.eventService = eventService;
         this.scenarioService = scenarioService;
+        this.locale = UltraHardcoreAPI.getInstance().localeService().locale(player);
     }
 
     @Override
@@ -49,7 +52,7 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
 
         return scenarios.stream()
                 .sorted(Comparator.comparing(AbstractScenario::getName))
-                .map(scenario -> new ScenarioButton(this.eventService, scenario, true))
+                .map(scenario -> new ScenarioButton(this.eventService, scenario, true, this.locale))
                 .map(Button.class::cast)
                 .toList();
     }
@@ -72,20 +75,14 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
         }
     }
 
-    private static final class NoActiveScenarioButton extends Button {
+    private final class NoActiveScenarioButton extends Button {
 
         @Override
         public ItemStack getIcon() {
+            final Locale locale = ScenarioConfigurationMenu.this.locale;
             return new ItemBuilder(Material.RED_DYE)
-                    .name("&c&lAucun scénario actif")
-                    .lore(
-                            "",
-                            "&7" + BAR + "&f Aucun scénario n'est",
-                            "  actuellement &cactif&f.",
-                            "",
-                            "&7" + BAR + "&f Désactivez le filtre pour",
-                            "  voir tous les scénarios.",
-                            "")
+                    .name(translatable("uhc.menu.scenario.no_active.name"), locale)
+                    .lore(translatable("uhc.menu.scenario.no_active.lore"), locale)
                     .asItemStack();
         }
     }
@@ -95,16 +92,13 @@ public final class ScenarioConfigurationMenu extends PaginatedMenu {
         @Override
         public ItemStack getIcon() {
             final var filterActive = ScenarioConfigurationMenu.this.filterActiveOnly;
+            final Locale locale = ScenarioConfigurationMenu.this.locale;
             return new ItemBuilder(Material.HOPPER)
-                    .name("&a&lFiltre")
-                    .lore(
-                            "",
-                            "&a " + SQUARE + "&f Statut: " + (filterActive ? "&a&lActifs uniquement" : "&7&lTous"),
-                            "",
-                            "&7" + BAR + "&f Permet de basculer l'affichage",
-                            "  entre &atous&f les scénarios et",
-                            "  uniquement les &ascénarios actifs&f.",
-                            "")
+                    .name(translatable("uhc.menu.scenario.filter.name"), locale)
+                    .lore(translatable("uhc.menu.scenario.filter.lore")
+                            .arguments(translatable(filterActive
+                                    ? "uhc.menu.scenario.filter.active"
+                                    : "uhc.menu.scenario.filter.all")), locale)
                     .glowing(filterActive)
                     .asItemStack();
         }

@@ -1,62 +1,64 @@
 package dev.kurai.uhc.menu.scenario.button;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.event.EventService;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
-import dev.kurai.uhc.game.scenario.ScenarioCategory;
 import dev.kurai.uhc.util.ItemBuilder;
 import net.j4c0b3y.api.menu.button.Button;
 import net.j4c0b3y.api.menu.button.ButtonClick;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-import static dev.kurai.uhc.util.CC.BAR_2;
-import static dev.kurai.uhc.util.CC.SQUARE;
+import java.util.Locale;
+
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.translatable;
+import static net.kyori.adventure.text.format.NamedTextColor.GREEN;
+import static net.kyori.adventure.text.format.TextDecoration.BOLD;
 
 public final class ScenarioButton extends Button {
 
     private final @Nullable EventService eventService;
     private final AbstractScenario scenario;
     private final boolean editable;
+    private final Locale locale;
 
-    public ScenarioButton(final AbstractScenario scenario) {
-        this(null, scenario, false);
+    public ScenarioButton(final AbstractScenario scenario, final Locale locale) {
+        this(null, scenario, false, locale);
     }
 
     public ScenarioButton(
-            final @Nullable EventService eventService, final AbstractScenario scenario, final boolean editable) {
+            final @Nullable EventService eventService,
+            final AbstractScenario scenario,
+            final boolean editable,
+            final Locale locale) {
         this.eventService = eventService;
         this.scenario = scenario;
         this.editable = editable;
+        this.locale = locale;
     }
 
     @Override
     public ItemStack getIcon() {
-        final ScenarioCategory category = this.scenario.getCategory();
         final var enabled = this.scenario.isEnabled();
-        final var lore = Lists.<String>newArrayList();
-        lore.add("");
-        lore.add("§a" + BAR_2 + "&f &lInformations");
-        lore.add("§a " + SQUARE + "§f Catégorie: " + category.color().asBukkitColor() + category.name());
-        lore.add("§a " + SQUARE + "§f Statut: " + (enabled ? "§aActivé" : "§cDésactivé"));
-        lore.add("");
-        lore.add("§a" + BAR_2 + "&f &lDescription");
-        for (final String line : this.scenario.provideLore()) {
-            lore.add("§a " + SQUARE + "§r " + line);
-        }
-        lore.add("");
+        final TextComponent.Builder lore = text().append(translatable("uhc.menu.scenario.lore")
+                .arguments(
+                        this.scenario.getCategory().displayName(),
+                        translatable(enabled ? "uhc.menu.scenario.status.enabled" : "uhc.menu.scenario.status.disabled"),
+                        this.scenario.description()));
 
         if (this.editable) {
-            lore.add("§a" + BAR_2 + "§f §lActions");
-            lore.add("§a " + SQUARE + "§f Clic: " + (enabled ? "§cDésactiver" : "§aActiver") + "§f le scénario.");
-            lore.add("");
+            lore.append(translatable("uhc.menu.scenario.lore.actions")
+                    .arguments(translatable(
+                            enabled ? "uhc.menu.scenario.action.disable" : "uhc.menu.scenario.action.enable")));
         }
 
         return new ItemBuilder(this.scenario.provideIcon())
-                .name("&a&l" + this.scenario.getName())
-                .lore(lore)
+                .name(text(this.scenario.getName(), GREEN, BOLD))
+                .lore(lore.build(), this.locale)
                 .glowing(enabled)
                 .amount(enabled ? 1 : 0)
                 .addFlags(ItemFlag.values())

@@ -20,6 +20,7 @@ import dev.kurai.uhc.util.CC;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -91,6 +92,16 @@ final class ProfileImpl implements Profile {
     public Audience audience() {
         final Player player = Bukkit.getPlayer(this.getId());
         return player == null ? Audience.empty() : player;
+    }
+
+    @Override
+    public void sendMessage(final Component message) {
+        this.findPlayer().ifPresent(player -> this.ultraHardcore.localeService().sendMessage(player, message));
+    }
+
+    @Override
+    public void sendActionBar(final Component message) {
+        this.findPlayer().ifPresent(player -> this.ultraHardcore.localeService().sendActionBar(player, message));
     }
 
     @Override

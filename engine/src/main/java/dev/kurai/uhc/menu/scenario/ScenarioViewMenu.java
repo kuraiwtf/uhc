@@ -1,5 +1,6 @@
 package dev.kurai.uhc.menu.scenario;
 
+import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioService;
 import dev.kurai.uhc.menu.button.GlassButton;
@@ -7,7 +8,6 @@ import dev.kurai.uhc.menu.scenario.button.ScenarioButton;
 import dev.kurai.uhc.menu.template.BackTemplate;
 import dev.kurai.uhc.menu.template.BorderTemplate;
 import dev.kurai.uhc.menu.template.PaginationTemplate;
-import dev.kurai.uhc.util.CC;
 import dev.kurai.uhc.util.ItemBuilder;
 import net.j4c0b3y.api.menu.MenuSize;
 import net.j4c0b3y.api.menu.button.Button;
@@ -21,23 +21,28 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+
+import static net.kyori.adventure.text.Component.translatable;
 
 public final class ScenarioViewMenu extends PaginatedMenu {
 
     private static final Button GLASS = new GlassButton(new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 
     private final ScenarioService scenarioService;
+    private final Locale locale;
 
     public ScenarioViewMenu(final Player player, final ScenarioService scenarioService) {
-        super("Scénarios", MenuSize.FIVE, player);
+        super("uhc.menu.scenario.title", MenuSize.FIVE, player);
         this.scenarioService = scenarioService;
+        this.locale = UltraHardcoreAPI.getInstance().localeService().locale(player);
     }
 
     @Override
     public List<Button> getEntries() {
         return this.scenarioService.getEnabledScenarios().stream()
                 .sorted(Comparator.comparing(AbstractScenario::getName))
-                .map(ScenarioButton::new)
+                .map(scenario -> new ScenarioButton(scenario, this.locale))
                 .map(Button.class::cast)
                 .toList();
     }
@@ -55,16 +60,23 @@ public final class ScenarioViewMenu extends PaginatedMenu {
         foreground.center(new PaginationSlot(this));
 
         if (this.getEntries().isEmpty()) {
-            foreground.set(22, new EmptyButton());
+            foreground.set(22, new EmptyButton(this.locale));
         }
     }
 
     private static final class EmptyButton extends Button {
+
+        private final Locale locale;
+
+        private EmptyButton(final Locale locale) {
+            this.locale = locale;
+        }
+
         @Override
         public ItemStack getIcon() {
             return new ItemBuilder(Material.RED_DYE)
-                    .name("&c&lAucun scénario activé")
-                    .lore("", "&7" + CC.BAR + "&f Aucun scénario n'est actif.", "")
+                    .name(translatable("uhc.menu.scenario.empty.name"), this.locale)
+                    .lore(translatable("uhc.menu.scenario.empty.lore"), this.locale)
                     .asItemStack();
         }
     }

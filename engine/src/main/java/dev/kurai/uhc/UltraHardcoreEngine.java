@@ -87,6 +87,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 import pt.supercrafting.entity.EntityLib;
 
 import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.translatable;
 import static net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY;
 import static org.bukkit.Material.*;
 
@@ -146,7 +147,9 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.spawnLocation = Location.deserialize(
                 this.plugin.getConfig().getConfigurationSection("spawn").getValues(false));
 
-        new MenuHandler((JavaPlugin) this.plugin);
+        new MenuHandler((JavaPlugin) this.plugin)
+                .setInventoryCreator((player, size, title) -> Bukkit.createInventory(
+                        player, size, this.localeService.render(player, translatable(title).fallback(title))));
         this.commandRegistrar = new CommandRegistrarImpl(this);
         this.eventService = new EventServiceImpl(this.plugin);
 
@@ -192,7 +195,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                         this.gameService().hostService()),
                 new HelpOpCommand(this),
                 new HostCommand(this),
-                new LocaleCommand(this.localeService),
+                new LocaleCommand(this.localeService, this.profileService),
                 new ModerationCommands(this),
                 new ModuleCommands(this),
                 new PlayerCommands(this),
@@ -212,7 +215,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                 .registerArgumentResolver(RoleMeta.class, new RoleDataArgumentResolver(this.moduleService));
         this.commandRegistrar
                 .getArgumentResolverRegistrar()
-                .registerArgumentResolver(Locale.class, new LocaleArgumentResolver(this.localeService));
+                .registerArgumentResolver(Locale.class, new LocaleArgumentResolver(this.localeService, this.profileService));
 
         final EventManager eventManager = PacketEvents.getAPI().getEventManager();
 

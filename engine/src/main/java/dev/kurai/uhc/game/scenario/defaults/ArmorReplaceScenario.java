@@ -1,6 +1,5 @@
 package dev.kurai.uhc.game.scenario.defaults;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
 import java.util.function.BiConsumer;
 
 public final class ArmorReplaceScenario extends AbstractScenario implements Listener {
@@ -34,11 +32,6 @@ public final class ArmorReplaceScenario extends AbstractScenario implements List
         this.registerConfiguration(CHESTPLATE_CONFIGURATION);
         this.registerConfiguration(LEGGINGS_CONFIGURATION);
         this.registerConfiguration(BOOTS_CONFIGURATION);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("Effectuer un Clic-Droit avec une", "pièce d'armure la remplace.");
     }
 
     @Override

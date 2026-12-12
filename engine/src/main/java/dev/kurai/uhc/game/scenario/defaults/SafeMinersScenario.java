@@ -13,7 +13,6 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class SafeMinersScenario extends AbstractScenario implements Listener {
 
@@ -22,11 +21,6 @@ public final class SafeMinersScenario extends AbstractScenario implements Listen
 
     public SafeMinersScenario(final UltraHardcoreAPI ultraHardcore) {
         super("safe_miners", "Safe Miners", ultraHardcore, ScenarioCategory.MINING);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("Les dégâts sont annulés", "en dessous de la couche 40.");
     }
 
     @Override

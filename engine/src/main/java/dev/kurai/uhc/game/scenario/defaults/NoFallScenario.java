@@ -1,6 +1,5 @@
 package dev.kurai.uhc.game.scenario.defaults;
 
-import com.google.common.collect.Lists;
 import dev.kurai.uhc.UltraHardcoreAPI;
 import dev.kurai.uhc.game.scenario.AbstractScenario;
 import dev.kurai.uhc.game.scenario.ScenarioCategory;
@@ -11,8 +10,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-
 public final class NoFallScenario extends AbstractScenario implements Listener {
 
     public NoFallScenario(final UltraHardcoreAPI ultraHardcore) {
@@ -22,11 +19,6 @@ public final class NoFallScenario extends AbstractScenario implements Listener {
     @Override
     public ItemStack provideIcon() {
         return new ItemStack(Material.FEATHER);
-    }
-
-    @Override
-    public List<String> provideLore() {
-        return Lists.newArrayList("Les dégâts de chûte sont annulés.");
     }
 
     @EventHandler
