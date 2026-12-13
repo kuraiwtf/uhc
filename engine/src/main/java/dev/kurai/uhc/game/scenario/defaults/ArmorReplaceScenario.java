@@ -12,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiConsumer;
@@ -40,7 +39,7 @@ public final class ArmorReplaceScenario extends AbstractScenario implements List
     }
 
     @EventHandler
-    public void onArmorInteract(final @NonNull PlayerInteractEvent event) {
+    public void onArmorInteract(final PlayerInteractEvent event) {
         if (!event.hasItem() || !event.getAction().name().contains("RIGHT")) {
             return;
         }
@@ -70,7 +69,7 @@ public final class ArmorReplaceScenario extends AbstractScenario implements List
     }
 
     @Contract(pure = true)
-    public @Nullable ArmorPiece retrieveArmorPiece(final @NonNull Material material) {
+    public @Nullable ArmorPiece retrieveArmorPiece(final Material material) {
         return switch (material) {
             case LEATHER_HELMET, CHAINMAIL_HELMET, IRON_HELMET, GOLDEN_HELMET, DIAMOND_HELMET -> ArmorPiece.HELMET;
             case LEATHER_CHESTPLATE, CHAINMAIL_CHESTPLATE, IRON_CHESTPLATE, GOLDEN_CHESTPLATE, DIAMOND_CHESTPLATE ->
@@ -115,7 +114,7 @@ public final class ArmorReplaceScenario extends AbstractScenario implements List
             return this.apply;
         }
 
-        public @NonNull String getId() {
+        public String getId() {
             return this.name().toLowerCase();
         }
     }
