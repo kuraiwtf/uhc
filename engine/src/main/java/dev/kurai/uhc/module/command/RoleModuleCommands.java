@@ -20,7 +20,6 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import static dev.kurai.uhc.util.CC.*;
@@ -149,9 +148,7 @@ public final class RoleModuleCommands {
             return List.of();
         }
 
-        return campModule.availableCamps().stream()
-                .sorted(Comparator.comparing(Camp::getName))
-                .toList();
+        return List.copyOf(campModule.availableCamps());
     }
 
     private List<Group> group(final List<Entry> entries) {
