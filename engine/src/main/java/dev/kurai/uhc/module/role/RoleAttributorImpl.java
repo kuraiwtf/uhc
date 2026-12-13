@@ -6,7 +6,6 @@ import dev.kurai.uhc.module.power.AbstractPower;
 import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.util.Color;
 import dev.kurai.uhc.util.RoleUtils;
-import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -15,15 +14,7 @@ import org.bukkit.plugin.Plugin;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
-import static java.time.Duration.ZERO;
-import static java.time.Duration.ofSeconds;
-import static net.kyori.adventure.text.Component.text;
-import static net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY;
-import static net.kyori.adventure.text.format.NamedTextColor.GOLD;
-import static net.kyori.adventure.text.format.TextDecoration.BOLD;
-import static net.kyori.adventure.title.Title.Times.times;
-
-public final class RoleAttributor {
+public final class RoleAttributorImpl implements RoleAttributor {
 
     private static final long DISTRIBUTE_DELAY_TICKS = 10L;
 
@@ -31,13 +22,9 @@ public final class RoleAttributor {
 
     private final RoleDescriptionProvider descriptionProvider;
 
-    public RoleAttributor(final UltraHardcoreAPI ultraHardcore) {
+    public RoleAttributorImpl(final UltraHardcoreAPI ultraHardcore) {
         this.ultraHardcore = ultraHardcore;
         this.descriptionProvider = new RoleDescriptionProvider(ultraHardcore);
-    }
-
-    public RoleDescriptionProvider descriptionProvider() {
-        return this.descriptionProvider;
     }
 
     private Constructor<? extends AbstractRole> findConstructor(
@@ -52,6 +39,7 @@ public final class RoleAttributor {
         throw new NoSuchMethodException(roleClass.getName() + " has no public constructor accepting (Plugin, Profile)");
     }
 
+    @Override
     public void release(final Profile profile) {
         final RoleComponent component = profile.getComponent(RoleComponent.class);
         if (component == null) {
@@ -72,6 +60,7 @@ public final class RoleAttributor {
         profile.removeComponent(CampComponent.class);
     }
 
+    @Override
     public void attribute(final Profile profile, final RoleMeta meta) {
         this.release(profile);
 
@@ -104,18 +93,6 @@ public final class RoleAttributor {
                 .runTaskLater(
                         this.ultraHardcore.plugin(),
                         () -> {
-                            profile.showTitle(Title.title(
-                                    text().append(text('»', DARK_GRAY, BOLD))
-                                            .appendSpace()
-                                            .append(text(meta.getDefaultName(), GOLD, BOLD))
-                                            .appendSpace()
-                                            .append(text('«', DARK_GRAY, BOLD))
-                                            .build(),
-                                    text(
-                                            meta.camp().getName(),
-                                            Color.of(meta.camp().primaryColor()).asTextColor()),
-                                    times(ZERO, ofSeconds(3), ZERO)));
-
                             profile.findPlayer().ifPresent(player -> role.onDistribute(profile, player));
                             this.descriptionProvider.sendDescription(role);
                             profile.findPlayer().ifPresent(role::onDescription);
