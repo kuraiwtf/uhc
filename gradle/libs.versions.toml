@@ -4,9 +4,9 @@ shadow = "9.1.0"
 
 apollo-api = "1.3.0"
 
-paper-api = "26.2.build.+"
+paper-api = "26.4.build.+"
 
-packetevents-api = "2.11.1"
+packetevents-api = "2.15.1"
 
 lombok = "1.18.46"
 

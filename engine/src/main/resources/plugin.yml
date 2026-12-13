@@ -2,7 +2,7 @@ name: UHC-Engine
 version: ${version}
 author: kurai
 main: dev.kurai.uhc.UltraHardcorePlugin
-api-version: "26.2"
+api-version: "26.4"
 
 depend:
   - packetevents
