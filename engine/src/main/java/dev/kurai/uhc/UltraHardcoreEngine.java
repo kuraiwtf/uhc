@@ -41,6 +41,8 @@ import dev.kurai.uhc.logger.LoggerService;
 import dev.kurai.uhc.logger.LoggerServiceImpl;
 import dev.kurai.uhc.module.ModuleServiceImpl;
 import dev.kurai.uhc.module.command.RoleDataArgumentResolver;
+import dev.kurai.uhc.module.role.RoleAttributor;
+import dev.kurai.uhc.module.role.RoleAttributorImpl;
 import dev.kurai.uhc.module.role.RoleMeta;
 import dev.kurai.uhc.module.service.ModuleService;
 import dev.kurai.uhc.nickname.NicknameService;
@@ -109,6 +111,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
     private NicknameService nicknameService;
     private PowerService powerService;
     private ProfileService profileService;
+    private RoleAttributor roleAttributor;
     private SidebarService sidebarService;
     private SkinService skinService;
     private TabListService tabListService;
@@ -173,6 +176,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.nicknameService = new NicknameServiceImpl(this.plugin);
         this.powerService = new PowerServiceImpl();
         this.profileService = new ProfileServiceImpl(this);
+        this.roleAttributor = new RoleAttributorImpl(this);
         this.loggerService = new LoggerServiceImpl(this.profileService);
         this.skinService = new SkinServiceImpl(this.plugin, this.profileService);
         this.tabListService = new TabListServiceImpl(this);

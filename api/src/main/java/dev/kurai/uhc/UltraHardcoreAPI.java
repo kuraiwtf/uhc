@@ -11,6 +11,7 @@ import dev.kurai.uhc.helpop.HelpOpService;
 import dev.kurai.uhc.i18n.LocaleService;
 import dev.kurai.uhc.item.ItemService;
 import dev.kurai.uhc.logger.LoggerService;
+import dev.kurai.uhc.module.role.RoleAttributor;
 import dev.kurai.uhc.module.service.ModuleService;
 import dev.kurai.uhc.nickname.NicknameService;
 import dev.kurai.uhc.power.PowerService;
@@ -87,6 +88,8 @@ public abstract class UltraHardcoreAPI {
     public abstract PowerService powerService();
 
     public abstract ProfileService profileService();
+
+    public abstract RoleAttributor roleAttributor();
 
     public abstract SidebarService sidebarService();
 
