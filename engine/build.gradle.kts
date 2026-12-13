@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
   implementation(project(":api"))
+  compileOnly(libs.apollo.api)
   annotationProcessor(libs.lombok)
   compileOnly(libs.packetevents.spigot)
   compileOnly(libs.paper.api)

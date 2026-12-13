@@ -16,7 +16,6 @@ dependencies {
   api(libs.bundles.i18n4j) {
     exclude(group = "net.kyori")
   }
-  compileOnlyApi(libs.apollo.api)
   compileOnlyApi(files(menuApiJar))
   api(libs.entity.lib)
   api(libs.actionbar.api)
