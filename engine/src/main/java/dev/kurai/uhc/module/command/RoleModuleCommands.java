@@ -36,11 +36,11 @@ public final class RoleModuleCommands {
     private static final int SUFFIX_LIMIT = 16;
     private final UltraHardcoreAPI ultraHardcore;
     private final RoleModule module;
-    private final RoleAttributor attributor;
+    private final RoleDescriptionProvider descriptionProvider;
     public RoleModuleCommands(final UltraHardcoreAPI ultraHardcore, final RoleModule module) {
         this.ultraHardcore = ultraHardcore;
         this.module = module;
-        this.attributor = new RoleAttributor(ultraHardcore);
+        this.descriptionProvider = new RoleDescriptionProvider(ultraHardcore);
     }
 
     @SubCommand(@CommandMeta(name = "me", aliases = "role", description = "Voir votre rôle"))
@@ -52,7 +52,7 @@ public final class RoleModuleCommands {
             return;
         }
 
-        this.attributor.descriptionProvider().sendDescription(component.role());
+        this.descriptionProvider.sendDescription(component.role());
     }
 
     @SubCommand(@CommandMeta(name = "roles", description = "Voir les rôles en vie"))
@@ -112,7 +112,7 @@ public final class RoleModuleCommands {
             final Player player,
             final @Argument(name = "rôle") RoleMeta roleData,
             final @Argument(name = "joueur", defaultValue = "self") Player target) {
-        this.attributor.attribute(this.ultraHardcore.profileService().getOrCreateProfile(target), roleData);
+        this.ultraHardcore.roleAttributor().attribute(this.ultraHardcore.profileService().getOrCreateProfile(target), roleData);
 
         player.sendMessage(CC.prefix(
                 "&6%s&r possède désormais le rôle&6 %s&r.".formatted(target.getName(), roleData.getDefaultName())));

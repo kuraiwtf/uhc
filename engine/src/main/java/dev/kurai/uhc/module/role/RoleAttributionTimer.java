@@ -6,13 +6,21 @@ import dev.kurai.uhc.game.GameService;
 import dev.kurai.uhc.profile.Profile;
 import dev.kurai.uhc.timer.AbstractTimer;
 import dev.kurai.uhc.timer.annotation.Duration;
+import dev.kurai.uhc.util.Color;
 import dev.kurai.uhc.util.api.annotation.Identifier;
 import dev.kurai.uhc.util.api.annotation.Name;
+import net.kyori.adventure.title.Title;
 
 import static dev.kurai.uhc.util.CC.prefix;
+import static java.time.Duration.ZERO;
+import static java.time.Duration.ofSeconds;
 import static java.util.Collections.shuffle;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.format.NamedTextColor.AQUA;
+import static net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY;
+import static net.kyori.adventure.text.format.NamedTextColor.GOLD;
+import static net.kyori.adventure.text.format.TextDecoration.BOLD;
+import static net.kyori.adventure.title.Title.Times.times;
 
 @Identifier(RoleAttributionTimer.IDENTIFIER)
 @Name("Rôles")
@@ -24,11 +32,9 @@ public final class RoleAttributionTimer extends AbstractTimer {
     private static final int RETRY_DELAY_SECONDS = 15;
 
     private final UltraHardcoreAPI ultraHardcore;
-    private final RoleAttributor attributor;
 
     public RoleAttributionTimer(final UltraHardcoreAPI ultraHardcore) {
         this.ultraHardcore = ultraHardcore;
-        this.attributor = new RoleAttributor(ultraHardcore);
     }
 
     @Override
@@ -83,7 +89,8 @@ public final class RoleAttributionTimer extends AbstractTimer {
         for (final var profile : profiles) {
             final var meta = roles.removeFirst();
             try {
-                this.attributor.attribute(profile, meta);
+                this.ultraHardcore.roleAttributor().attribute(profile, meta);
+                this.showRoleTitle(profile, meta);
             } catch (final RuntimeException e) {
                 this.ultraHardcore
                         .plugin()
@@ -96,5 +103,17 @@ public final class RoleAttributionTimer extends AbstractTimer {
         }
 
         module.onRoles();
+    }
+
+    private void showRoleTitle(final Profile profile, final RoleMeta meta) {
+        profile.showTitle(Title.title(
+                text().append(text('»', DARK_GRAY, BOLD))
+                        .appendSpace()
+                        .append(text(meta.getDefaultName(), GOLD, BOLD))
+                        .appendSpace()
+                        .append(text('«', DARK_GRAY, BOLD))
+                        .build(),
+                text(meta.camp().getName(), Color.of(meta.camp().primaryColor()).asTextColor()),
+                times(ZERO, ofSeconds(3), ZERO)));
     }
 }
