@@ -1,168 +1,182 @@
+<div align="center">
+
 # UHC
 
-A modular Spigot/Bukkit plugin suite for running **Ultra Hardcore (UHC)** Minecraft matches, built as a multi-module
-Gradle project with a clean API/engine split and a pluggable extension system.
+A modular Ultra Hardcore engine for Paper: game lifecycle, scenarios, teams, roles and powers, with an API to build your own game modes on top.
 
-## Overview
+<a href="https://github.com/kuraiwtf/uhc/commits/main"><img src="https://img.shields.io/github/commit-activity/t/kuraiwtf/uhc?style=for-the-badge&label=commits&color=F5B301&labelColor=18181B" alt="Commits" /></a>
+<a href="https://github.com/kuraiwtf/uhc/releases"><img src="https://img.shields.io/github/v/release/kuraiwtf/uhc?style=for-the-badge&color=F5B301&labelColor=18181B" alt="Latest release" /></a>
+<a href="https://github.com/kuraiwtf/uhc/stargazers"><img src="https://img.shields.io/github/stars/kuraiwtf/uhc?style=for-the-badge&color=F5B301&labelColor=18181B" alt="Stars" /></a>
+<br/>
+<img src="https://img.shields.io/badge/Java_25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 25" />
+<img src="https://img.shields.io/badge/Paper_26.4-4A63FF?style=for-the-badge" alt="Paper 26.4" />
 
-The project is split into three kinds of modules:
+</div>
 
-- **`api`** — the public contract of the plugin: interfaces and models for game state, rules, scenarios, teams, timers,
-  the ECS-style entity/component system, menus, scoreboards, tablist, whitelist, world handling, and more. Extensions
-  and other integrations are meant to compile against this module only.
-- **`engine`** — the concrete implementation (`UHC-Engine`), i.e. the actual Spigot plugin that implements everything
-  declared in `api`: commands, listeners, menus, game rule/scenario services, scoreboard/tablist rendering, whitelist
-  handling, etc. This is the plugin you deploy on a server.
-- **`extensions/*`** — optional add-on plugins that depend on `api` (and at runtime on `engine`) to extend UHC
-  functionality. Currently includes:
-    - **`mumble-extension`** — integrates a Mumble voice-proximity channel system into games (channels, join listeners,
-      in-game item to manage it).
-    - **`minigame-extension`** — lets players challenge each other to menu-based duels (see
-      [Minigames](#minigames)).
+---
 
-## Architecture
+The engine runs a complete UHC on its own. Game modes plug into it as modules, so they only bring their own roles, powers and win conditions instead of rewriting the lobby, the timers and the menus.
 
+## Modules
+
+| Module | What it is |
+| --- | --- |
+| `api` | Interfaces, annotations and base classes. What a game mode or an extension compiles against. |
+| `engine` | The implementation, shipped as the `UHC-Engine` plugin. |
+| `extensions/mumble-extension` | Mumble voice channels linked to the game. |
+| `extensions/minigame-extension` | Menu-based 1v1 duels: four in a row, tic-tac-toe, rock paper scissors. |
+
+## What's inside
+
+- **Game lifecycle**: scatter, episodes, PvP, border and invincibility timers, disconnects, deaths and win conditions.
+- **Scenarios**: 14 built in (Cut Clean, Timber, Hastey Boys, Vein Miner...), toggled from a menu.
+- **Roles, camps and powers**: base classes for item, command and passive powers, with cooldown and usage limits.
+- **Teams**: invitations, random teams and shared inventories.
+- **Commands**: annotation-based, with typed arguments and tab completion.
+- **Host tools**: in-game configuration, co-hosts, late scatter, revive, help-op and whitelist, with [HostMC](https://docs.bot-mc.fr/) support.
+- **Display**: sidebar, tab list, nicknames and skins.
+- **Translations**: MiniMessage files in French and English, following the player's client or their `/lang` choice. Not every message is translated yet.
+
+## Dependency
+
+The API is published to GitHub Packages, which requires authentication even for public packages. Use a GitHub token with the `read:packages` scope.
+
+Replace `VERSION` with the [latest release](https://github.com/kuraiwtf/uhc/releases), newer than `1.20.0`.
+
+### Gradle
+
+Set `githubActor` and `githubPassword` in `~/.gradle/gradle.properties`, or the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables.
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://jitpack.io")
+
+    for (name in listOf("uhc", "i18n4j")) {
+        maven("https://maven.pkg.github.com/kuraiwtf/$name") {
+            credentials {
+                username = providers.gradleProperty("githubActor").orNull ?: System.getenv("GITHUB_ACTOR")
+                password = providers.gradleProperty("githubPassword").orNull ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+}
+
+dependencies {
+    compileOnly("io.papermc.paper:paper-api:26.4.build.+")
+    compileOnly("dev.kurai.uhc:uhc-api:VERSION")
+}
 ```
-uhc/
-├── api/            → dev.kurai.uhc.* public interfaces & models (published as a library)
-├── engine/         → UHC-Engine, the Spigot plugin implementing the api
-│   └── UltraHardcorePlugin  → JavaPlugin entry point, delegates to UltraHardcoreEngine/UltraHardcoreAPI
-├── extensions/
-│   ├── mumble-extension/    → Mumble-Extension, depends on UHC-Engine at runtime
-│   └── minigame-extension/  → MiniGame-Extension, depends on UHC-Engine at runtime
-├── libs/           → vendored jars (MenuAPI, bundled into the api jar)
-└── build-logic/    → included build with shared Gradle convention plugins
+
+### Maven
+
+In `pom.xml`:
+
+```xml
+<repositories>
+  <repository>
+    <id>papermc</id>
+    <url>https://repo.papermc.io/repository/maven-public/</url>
+  </repository>
+  <repository>
+    <id>jitpack</id>
+    <url>https://jitpack.io</url>
+  </repository>
+  <repository>
+    <id>github-uhc</id>
+    <url>https://maven.pkg.github.com/kuraiwtf/uhc</url>
+  </repository>
+  <repository>
+    <id>github-i18n4j</id>
+    <url>https://maven.pkg.github.com/kuraiwtf/i18n4j</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>io.papermc.paper</groupId>
+    <artifactId>paper-api</artifactId>
+    <version>26.4.build.65-alpha</version>
+    <scope>provided</scope>
+  </dependency>
+  <dependency>
+    <groupId>dev.kurai.uhc</groupId>
+    <artifactId>uhc-api</artifactId>
+    <version>VERSION</version>
+    <scope>provided</scope>
+  </dependency>
+</dependencies>
 ```
 
-Key subsystems implemented in the engine (mirrored as contracts in `api`):
+In `~/.m2/settings.xml`, with ids matching the repositories above:
 
-- **Game lifecycle** — cycle/episode management, start sequencing, scatter (player spreading), disconnect handling,
-  death handling, host controls, win conditions.
-- **Rules & scenarios** — a `GameRuleService` for toggleable game rules and a `ScenarioService` for UHC scenarios, both
-  configurable through in-game menus (`GameRulesMenu`, `ScenarioConfigurationMenu`).
-- **Teams & groups** — team assignment, group management, and related menus.
-- **Modules** — pluggable systems such as camp detection, roles, "power" mechanics, and timers.
-- **Player profile** — per-player state/profile tracking with actions and components.
-- **UI** — menu-driven configuration (`ConfigurationMenu` and friends), scoreboard (objective/sidebar/team), tablist
-  adapters/updaters.
-- **World & whitelist** — world border/setup utilities and a host-side player whitelist (including HostMC lookups).
-- **Commands** — an annotation-driven command framework (`api/command/annotation`) with argument parsing, defaults, and
-  generated help.
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>github-uhc</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+    <server>
+      <id>github-i18n4j</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+  </servers>
+</settings>
+```
 
-Convention plugins in `build-logic` centralize shared repositories (`uhc.base-conventions`), Java library setup
-(`uhc.java-library-conventions`), extension packaging (`uhc.extension-conventions`), and Maven publishing
-(`uhc.maven-publishing-conventions`) across all modules.
+> [!IMPORTANT]
+> Keep the API as `compileOnly` / `provided`: `UHC-Engine` already provides it on the server.
 
-## Minigames
+## Usage
 
-`minigame-extension` adds 1v1 duels played entirely in menus.
+Everything goes through `UltraHardcoreAPI`. Declare `UHC-Engine` as a `depend` in your `plugin.yml`, then:
 
-| Command                 | Description                                           |
-|-------------------------|-------------------------------------------------------|
-| `/duel <player>`        | Pick a game and send a duel request to a player       |
-| `/duel-accept <player>` | Accept that player's request (also clickable in chat) |
+```java
+public final class ExamplePlugin extends JavaPlugin {
 
-Requests expire after 30 seconds and can't be accepted while the challenger is already in a duel.
+    @Override
+    public void onEnable() {
+        UltraHardcoreAPI.getInstance().commandRegistrar().registerCommand(new HealthCommand());
+    }
+}
 
-| Game                | In-game name           | Rules                                                                                   |
-|---------------------|------------------------|-----------------------------------------------------------------------------------------|
-| Four in a row       | Puissance 4            | 9×5 grid. Click anywhere in a column to drop a token, align 4 in any direction to win.  |
-| Tic-tac-toe         | Morpion                | 3×3 grid, align 3 to win.                                                               |
-| Rock paper scissors | Pierre Feuille Ciseaux | Both players choose within 10 seconds. A player who didn't choose loses to one who did. |
+@Command(@CommandMeta(name = "health", permission = "example.command.health"))
+public final class HealthCommand {
 
-- The first player is random in four in a row and tic-tac-toe. A full grid without an alignment is a draw.
-- Closing the menu or disconnecting during a game forfeits it. Anything that closes the inventory server-side
-  (teleport, death, scatter at game start) counts as closing the menu.
-- When a game ends, the menu stays open for 3 seconds. On a win, the winning line or choice glows.
+    @SubCommand(@CommandMeta(name = "reset", description = "Reset a player's health"))
+    public void reset(final Player sender, final @Argument(name = "player") Player target) {
+        target.setHealth(20);
+    }
+}
+```
 
-## Tech Stack
+A game mode extends `AbstractModule` and is installed with `moduleService().installModule(...)`. Scenarios extend `AbstractScenario` and go through `gameService().scenarioService().registerScenario(...)`.
 
-- **Java 25** — all modules (`api` pins it with a Gradle toolchain)
-- **Kotlin DSL** for all Gradle build scripts
-- **Spigot API** `1.8.8-R0.1-SNAPSHOT`
-- **Lombok** for boilerplate reduction
-- **Adventure** (`adventure-platform-bukkit`, MiniMessage) for text/UI components
-- **PacketEvents** for low-level packet manipulation
-- **Jackson** (core, databind, jdk8, jsr310) for JSON/config serialization
-- **fastutil** for primitive collections
-- **Apollo API** (Lunar Client) integration
-- **MenuAPI**, **EntityLib**, **actionbar-api** for GUI menus, NPC entities, and action bars
+## Installation
 
-## Requirements
+1. Install [PacketEvents](https://github.com/retrooper/packetevents) 2.15.0 or newer on a Paper 26.4 server running Java 25.
+2. Drop `uhc-engine.jar` into `plugins/`, along with any extension you want.
+3. Start the server once, then set the lobby spawn in `plugins/UHC-Engine/config.yml`.
 
-- JDK 25 to build, installed locally and used to run Gradle (no toolchain download repository is configured)
-- A Spigot/Paper 1.8.8-compatible server able to run on Java 25, as the plugins are compiled to Java 25 bytecode
-- The [PacketEvents](https://github.com/retrooper/packetevents) plugin installed on the server (declared as a `depend`
-  in `plugin.yml`)
-- Optional: Apollo-Bukkit, for Lunar Client features (declared as a `softdepend`)
+Apollo-Bukkit is optional and enables the Lunar Client features.
 
 ## Building
 
-The project uses the Gradle wrapper, so no local Gradle install is required.
+Requires JDK 25.
 
-```bash
-# Build everything
+```sh
 ./gradlew build
-
-# Build just the shaded engine plugin jar
-./gradlew :engine:shadowJar
-
-# Build a specific extension
-./gradlew :extensions:mumble-extension:build
-./gradlew :extensions:minigame-extension:build
 ```
 
-Build artifacts:
+The plugin lands in `engine/build/libs/uhc-engine.jar`, and each extension in its own `build/libs`.
 
-- `engine/build/libs/uhc-engine.jar` — the shaded `UHC-Engine` plugin (from `shadowJar`). Don't deploy the
-  `engine-<version>.jar` next to it: it doesn't bundle the api or its dependencies.
-- `extensions/mumble-extension/build/libs/mumble-extension-<version>.jar` — the `Mumble-Extension` plugin jar
-- `extensions/minigame-extension/build/libs/minigame-extension-<version>.jar` — the `MiniGame-Extension` plugin jar
-- `api/build/libs/` — the `api` library jar (plus sources/javadoc jars, since it's published)
-
-## Running
-
-1. Build `:engine:shadowJar` and drop the resulting jar into your server's `plugins/` folder.
-2. Install [PacketEvents](https://github.com/retrooper/packetevents).
-3. Optionally drop any extension jar into `plugins/` as well.
-4. Start the server once to generate `config.yml` (spawn location) under `plugins/UHC-Engine/`.
-
-### Configuration
-
-`engine/src/main/resources/config.yml` defines the lobby spawn point and the authorization key for
-the [HostMC](https://docs.bot-mc.fr/) automatic whitelist support:
-
-```yaml
-spawn:
-  world: world
-  x: 197.5
-  y: 33
-  z: 214.5
-  yaw: 90.0
-  pitch: 0.0
-
-authorization: "YOUR_HOSTMC_AUTHORIZATION_KEY"
-```
-
-## Publishing
-
-`api` and each extension apply `uhc.maven-publishing-conventions` and declare a `maven` publication, versioned from
-`gradle.properties`:
-
-| Module         | Coordinates                                  | Remote repository |
-|----------------|----------------------------------------------|-------------------|
-| `api`          | `dev.kurai.uhc:uhc-api:<version>`            | GitHub Packages   |
-| `extensions/*` | `dev.kurai.uhc.extension:<module>:<version>` | GitHub Packages   |
-
-The GitHub Packages repository is declared in `uhc.maven-publishing-conventions`, so new extensions are published
-automatically. Extension artifacts don't pull in `uhc-api`: declare it alongside them.
-
-`uhc-api` bundles the MenuAPI build from `libs/`, so don't add `net.j4c0b3y:MenuAPI-core` next to it. The official
-`1.5.5` artifact differs from that build (`MenuSize.ONE` and `TWO` don't exist in the bundled one).
-
-Versions and the changelog are managed by release-please. Publishing a GitHub release builds the project, runs
-`./gradlew publish` and attaches the engine and extension jars to the release.
+> [!NOTE]
+> [i18n4j](https://github.com/kuraiwtf/i18n4j) is hosted on GitHub Packages, so building needs the same credentials as in [Gradle](#gradle).
 
 ## License
 
-No license file is currently included in this repository. All rights reserved unless stated otherwise.
+No license yet: all rights reserved.
