@@ -25,7 +25,6 @@ import dev.kurai.uhc.world.WorldService;
 import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NullUnmarked;
-import pt.supercrafting.entity.EntityLib;
 
 @NullUnmarked
 public abstract class UltraHardcoreAPI {
@@ -68,8 +67,6 @@ public abstract class UltraHardcoreAPI {
     public abstract CommandRegistrar commandRegistrar();
 
     public abstract EffectService effectService();
-
-    public abstract EntityLib entityLib();
 
     public abstract EventService eventService();
 

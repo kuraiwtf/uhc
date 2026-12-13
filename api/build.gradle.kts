@@ -17,7 +17,6 @@ dependencies {
     exclude(group = "net.kyori")
   }
   compileOnlyApi(files(menuApiJar))
-  api(libs.entity.lib)
   api(libs.actionbar.api)
   compileOnlyApi(libs.lombok)
   api(libs.fastutil)

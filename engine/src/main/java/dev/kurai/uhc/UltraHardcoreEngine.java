@@ -84,7 +84,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitScheduler;
-import pt.supercrafting.entity.EntityLib;
 
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.translatable;
@@ -100,7 +99,6 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
     private ActionbarService actionbarService;
     private CommandRegistrar commandRegistrar;
     private EffectService effectService;
-    private EntityLib entityLib;
     private EventService eventService;
     private GameService gameService;
     private HelpOpService helpOpService;
@@ -154,7 +152,6 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
         this.eventService = new EventServiceImpl(this.plugin);
 
         this.effectService = new EffectServiceImpl();
-        this.entityLib = EntityLib.create(this.plugin, PacketEvents.getAPI());
 
         this.sidebarService = new SidebarServiceImpl(this);
 

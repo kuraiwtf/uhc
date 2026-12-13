@@ -10,8 +10,6 @@ packetevents-api = "2.15.1"
 
 lombok = "1.18.46"
 
-entity-lib = "668b0d0a68"
-
 actionbar-api = "0.0.9"
 
 jackson = "2.18.3"
@@ -32,8 +30,6 @@ paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
 packetevents-spigot = { module = "com.github.retrooper:packetevents-spigot", version.ref = "packetevents-api" }
 
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
-
-entity-lib = { module = "com.github.SuperCrafting:EntityLib", version.ref = "entity-lib" }
 
 actionbar-api = { module = "com.github.kuraiwtf:actionbar-api", version.ref = "actionbar-api" }
 
