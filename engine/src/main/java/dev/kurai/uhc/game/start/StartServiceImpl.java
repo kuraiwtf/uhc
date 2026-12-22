@@ -146,6 +146,8 @@ public final class StartServiceImpl implements StartService {
         worldBorder.setSize(initialSize);
         worldBorder.setCenter(0, 0);
 
+        this.ultraHardcore.worldService().getNetherWorld().setPVP(false);
+
         final BukkitScheduler scheduler = Bukkit.getScheduler();
         scheduler.runTaskTimer(plugin, new GameTickingTask(this.ultraHardcore), 0, 1L);
         this.gameTasks.add(scheduler.runTaskTimer(plugin, new CooldownUpdaterTask(profileService), 0, 2L));

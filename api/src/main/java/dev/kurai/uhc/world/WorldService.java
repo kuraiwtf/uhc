@@ -5,4 +5,6 @@ import org.bukkit.World;
 public interface WorldService {
 
     World getWorld();
+
+    World getNetherWorld();
 }

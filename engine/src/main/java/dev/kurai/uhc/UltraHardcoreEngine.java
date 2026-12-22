@@ -23,6 +23,7 @@ import dev.kurai.uhc.game.GameServiceImpl;
 import dev.kurai.uhc.game.combat.CombatValidatorTask;
 import dev.kurai.uhc.game.configuration.inventory.InventoryConfiguration;
 import dev.kurai.uhc.game.enchantment.EnchantmentLimitListener;
+import dev.kurai.uhc.game.nether.NetherListener;
 import dev.kurai.uhc.game.recipe.RecipeListener;
 import dev.kurai.uhc.helpop.HelpOpService;
 import dev.kurai.uhc.helpop.HelpOpServiceImpl;
@@ -236,6 +237,7 @@ public final class UltraHardcoreEngine extends UltraHardcoreAPI {
                 new EffectListener(effectPacketSender, this.profileService),
                 new RecipeListener(this.gameService.recipeService()),
                 new EnchantmentLimitListener(this.gameService.enchantmentLimitService()),
+                new NetherListener(this.worldService),
                 new TeamListener(this.teamService, this.moduleService));
 
         InventoryConfiguration.INVENTORY_CONTENT_OPTION.setValue(new ItemStack[] {

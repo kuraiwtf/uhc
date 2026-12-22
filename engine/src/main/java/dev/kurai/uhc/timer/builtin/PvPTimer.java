@@ -33,7 +33,9 @@ public final class PvPTimer extends AbstractTimer implements Listener {
     @Override
     public void onEnd() {
         this.ultraHardcore.eventService().unregisterListener(this);
-        this.ultraHardcore.worldService().getWorld().setPVP(true);
+        final var worldService = this.ultraHardcore.worldService();
+        worldService.getWorld().setPVP(true);
+        worldService.getNetherWorld().setPVP(true);
 
         GameService.CHAT_OPTION.setValue(false);
     }

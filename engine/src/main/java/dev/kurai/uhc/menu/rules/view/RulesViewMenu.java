@@ -9,6 +9,8 @@ import dev.kurai.uhc.menu.button.ItemButton;
 import dev.kurai.uhc.menu.rules.enchantment.EnchantmentLimitListMenu;
 import dev.kurai.uhc.menu.rules.enchantment.EnchantmentLimitViewMenu;
 import dev.kurai.uhc.menu.rules.inventory.StartInventoryViewMenu;
+import dev.kurai.uhc.menu.rules.nether.NetherSetting;
+import dev.kurai.uhc.menu.rules.nether.PotionTypesMenu;
 import dev.kurai.uhc.menu.scenario.ScenarioViewMenu;
 import dev.kurai.uhc.menu.template.BackTemplate;
 import dev.kurai.uhc.menu.template.ModernBorderTemplate;
@@ -184,6 +186,7 @@ public final class RulesViewMenu extends Menu {
                                         "  de&a départ&f de la partie."))
                                 .asItemStack(),
                         player -> new StartInventoryViewMenu(player, this.ultraHardcore)));
+        front.set(22, new OpenButton(this.netherIcon(), player -> new PotionTypesMenu(player, false)));
         front.set(23, new ItemButton(this.oreLimitIcon()));
         front.set(
                 24,
@@ -290,6 +293,15 @@ public final class RulesViewMenu extends Menu {
                                 + BORDER_TYPE_OPTION.getValue().getName(),
                         "")
                 .asItemStack();
+    }
+
+    private ItemStack netherIcon() {
+        final var lore = new ArrayList<String>();
+        lore.add("");
+        lore.addAll(NetherSetting.statusLore());
+        lore.addAll(List.of("", "&7" + BAR + "&f Clic pour voir les", "  &btypes de potions&f autorisés.", ""));
+
+        return new ItemBuilder(Material.NETHERRACK).name("&c&lNether").lore(lore).asItemStack();
     }
 
     private ItemStack oreLimitIcon() {

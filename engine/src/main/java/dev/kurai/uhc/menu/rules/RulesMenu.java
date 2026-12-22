@@ -16,6 +16,8 @@ import dev.kurai.uhc.menu.rules.enchantment.EnchantmentLimitMenu;
 import dev.kurai.uhc.menu.rules.episode.EpisodeTimeMenu;
 import dev.kurai.uhc.menu.rules.game.GameRulesMenu;
 import dev.kurai.uhc.menu.rules.inventory.StartInventoryMenu;
+import dev.kurai.uhc.menu.rules.nether.NetherConfigurationMenu;
+import dev.kurai.uhc.menu.rules.nether.NetherSetting;
 import dev.kurai.uhc.menu.rules.ore.OreLimitMenu;
 import dev.kurai.uhc.menu.rules.recipe.RecipeMenu;
 import dev.kurai.uhc.menu.rules.timer.TimerDurationMenu;
@@ -33,6 +35,9 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static dev.kurai.uhc.game.configuration.border.BorderConfiguration.*;
 import static dev.kurai.uhc.game.configuration.ore.OreConfiguration.*;
@@ -81,6 +86,7 @@ public final class RulesMenu extends Menu {
 
         front.set(18, new DropRateButton(gameService.dropRateService()));
         front.set(19, new StartInventoryButton(this.ultraHardcore));
+        front.set(22, new NetherButton());
         front.set(25, new EpisodeButton(this.ultraHardcore.gameService().episodeService()));
         front.set(26, new InvincibilityTimerButton(this.ultraHardcore));
 
@@ -195,6 +201,31 @@ public final class RulesMenu extends Menu {
             final var borderMenu = new BorderConfigurationMenu(menu.getPlayer());
             borderMenu.setPreviousMenu(menu);
             borderMenu.open();
+        }
+    }
+
+    private static final class NetherButton extends Button {
+
+        @Override
+        public ItemStack getIcon() {
+            final var lore = new ArrayList<String>();
+            lore.add("");
+            lore.addAll(NetherSetting.statusLore());
+            lore.addAll(List.of(
+                    "", "&7" + BAR + "&f Permet de configurer l'accès", "  au&c Nether&f et les&d potions&f.", ""));
+
+            return new ItemBuilder(Material.NETHERRACK)
+                    .name("&c&lNether")
+                    .lore(lore)
+                    .asItemStack();
+        }
+
+        @Override
+        public void onClick(final ButtonClick click) {
+            final var menu = click.getMenu();
+            final var netherMenu = new NetherConfigurationMenu(menu.getPlayer());
+            netherMenu.setPreviousMenu(menu);
+            netherMenu.open();
         }
     }
 
