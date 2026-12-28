@@ -85,16 +85,16 @@ public final class TeamConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
+            final boolean state = this.module.teamInventory();
             return new ItemBuilder(Material.CHEST)
                     .name("&6&lTeam Inventory")
                     .lore(
                             "&fPermet de &echanger&f si les",
                             "&fteams ont un &binventaire&f.",
                             "",
-                            status(this.module.teamInventory()),
+                            status(state),
                             "",
-                            "§e§l»§e Cliquez pour " + (this.module.teamInventory() ? "désactiver" : "activer")
-                                    + " l'inventaire d'équipe.")
+                            "§e§l»§e Cliquez pour " + (state ? "désactiver" : "activer") + " l'inventaire d'équipe.")
                     .asItemStack();
         }
 
@@ -145,15 +145,16 @@ public final class TeamConfigurationMenu extends Menu {
 
         @Override
         public ItemStack getIcon() {
+            final boolean state = this.module.friendlyFire();
             return new ItemBuilder(Material.DIAMOND_SWORD)
                     .name("&6&lFriendly Fire")
                     .lore(
                             "&fPermet de &echanger&f le",
                             "&ffriendly fire des &béquipes&f.",
                             "",
-                            status(this.module.friendlyFire()),
+                            status(state),
                             "",
-                            "§e§l»§e Cliquez pour modifier le friendly fire.")
+                            "§e§l»§e Cliquez pour " + (state ? "désactiver" : "activer") + " le friendly fire.")
                     .addFlags(ItemFlag.HIDE_ATTRIBUTES)
                     .asItemStack();
         }
