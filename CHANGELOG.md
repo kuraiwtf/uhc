@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/kuraiwtf/uhc/compare/v2.0.0...v2.1.0) (2026-12-28)
+
+
+### Features
+
+* add nether configuration for access and potions ([12d7196](https://github.com/kuraiwtf/uhc/commit/12d7196136707b3cd70793665f3510275e4a6d37))
+
 ## [2.0.0](https://github.com/kuraiwtf/uhc/compare/v1.20.0...v2.0.0) (2026-12-13)
 
 
