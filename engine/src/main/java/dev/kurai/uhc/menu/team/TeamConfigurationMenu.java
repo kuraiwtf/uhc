@@ -20,12 +20,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 
-import static dev.kurai.uhc.util.CC.ARROW_RIGHT;
 import static dev.kurai.uhc.util.CC.SQUARE;
 
 public final class TeamConfigurationMenu extends Menu {
-
-    private static final String CLICK = "&e" + ARROW_RIGHT + " &eClique pour y accéder";
 
     private final TeamModule module;
 
@@ -66,7 +63,7 @@ public final class TeamConfigurationMenu extends Menu {
                 lore.add((selected ? "&a " : "&7 ") + SQUARE + (selected ? "&a " : "&7 ") + display.label());
             }
             lore.add("");
-            lore.add(CLICK);
+            lore.add("§e§l»§e Cliquez pour modifier l'affichage.");
 
             return new ItemBuilder(Material.EYE_OF_ENDER)
                     .name("&6&lAffichage des équipes")
@@ -96,7 +93,8 @@ public final class TeamConfigurationMenu extends Menu {
                             "",
                             status(this.module.teamInventory()),
                             "",
-                            CLICK)
+                            "§e§l»§e Cliquez pour " + (this.module.teamInventory() ? "désactiver" : "activer")
+                                    + " l'inventaire d'équipe.")
                     .asItemStack();
         }
 
@@ -125,7 +123,7 @@ public final class TeamConfigurationMenu extends Menu {
                                             ? "FFA"
                                             : "%dvs%d".formatted(this.module.teamSize(), this.module.teamSize())),
                             "",
-                            CLICK)
+                            "§e§l»§e Cliquez pour modifier la taille des équipes")
                     .asItemStack();
         }
 
@@ -155,7 +153,7 @@ public final class TeamConfigurationMenu extends Menu {
                             "",
                             status(this.module.friendlyFire()),
                             "",
-                            CLICK)
+                            "§e§l»§e Cliquez pour modifier le friendly fire.")
                     .addFlags(ItemFlag.HIDE_ATTRIBUTES)
                     .asItemStack();
         }
@@ -183,7 +181,7 @@ public final class TeamConfigurationMenu extends Menu {
                             "",
                             "&e " + SQUARE + "&f Statut: " + (this.module.randomTeam() ? "&dRandom" : "&aChosen"),
                             "",
-                            CLICK)
+                            "§e§l»§e Cliquez pour modifier le fonctionnement des équipes.")
                     .asItemStack();
         }
 
